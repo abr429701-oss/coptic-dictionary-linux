@@ -61,17 +61,10 @@ const SUB_SIZE = Math.min(Math.round(width * 0.03), 14);
 const ALPHA_SIZE = LOGO_SIZE;
 const WORD = ["Ⲭ", "ⲏ", "ⲙ", "ⲓ"];
 
-/* ─── صوت الويب — ناقوس كنسي احترافي ────────────────────── */
-// iOS Safari/Chrome-on-iOS start every AudioContext "suspended" until a user
-// gesture; scheduling oscillators on a suspended context plays nothing. We try
-// an immediate resume (works when the page already has interaction), and
-// otherwise defer the chime to the first tap/keypress. We never claim audible
-// playback without a gesture — the platform forbids it.
-
 // Exact Android startup sound: the same startup_bell.wav asset the native app
-// plays (sha256 df4af4a9...), not a synthesis. On Electron the autoplay policy
-// allows immediate playback; in a regular browser the play() promise rejects
-// until a user gesture, so we retry once on the first tap/keypress.
+// plays (sha256 df4af4a9...). Never substitute a different sound: if playback
+// cannot start (browser autoplay policy or a decode failure), we retry the
+// same file on the first user gesture, and otherwise stay silent.
 const STARTUP_WAV = require("@/assets/sounds/startup_bell.wav");
 function playOriginalStartupSound() {
   try {
@@ -80,89 +73,27 @@ function playOriginalStartupSound() {
     const el = new window.Audio(url);
     el.volume = 1.0;
     el.preload = "auto";
-    let fellBack = false;
-    const synthFallback = () => { if (!fellBack) { fellBack = true; playWebChime(); } };
+    let done = false;
+    const attempt = (onBlocked: () => void) => {
+      if (done) return;
+      const pr = el.play();
+      if (pr && typeof pr.then === "function") {
+        pr.then(() => { done = true; }).catch(() => onBlocked());
+      }
+    };
     const armGesture = () => {
-      const once = () => { el.play().catch(() => { }); };
+      if (done) return;
+      const once = () => attempt(() => armGesture());
       window.addEventListener("pointerdown", once, { once: true });
       window.addEventListener("touchstart", once, { once: true });
       window.addEventListener("keydown", once, { once: true });
     };
-    el.addEventListener("error", synthFallback, { once: true });
-    const pr = el.play();
-    if (pr && typeof pr.catch === "function") pr.catch(() => armGesture());
+    el.addEventListener("playing", () => { done = true; });
+    el.addEventListener("error", () => armGesture());
+    attempt(() => armGesture());
   } catch (_) {
-    playWebChime();
+    // No audio at all is acceptable; a different sound is not.
   }
-}
-
-function playWebChime() {
-  try {
-    const AC = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AC) return;
-    const ctx: AudioContext = new AC();
-    const start = () => scheduleBells(ctx);
-    const tryStart = (): boolean => {
-      if (ctx.state !== "running") return false;
-      start();
-      return true;
-    };
-    if (tryStart()) return;
-    ctx.resume().then(() => tryStart()).catch(() => { });
-    if ((ctx.state as string) !== "running") {
-      const onGesture = () => {
-        try {
-          const fresh: AudioContext = new AC();
-          if (fresh.state === "running") {
-            scheduleBells(fresh);
-          } else {
-            fresh.resume().then(() => { if (fresh.state === "running") scheduleBells(fresh); }).catch(() => { });
-          }
-        } catch (_) { }
-      };
-      window.addEventListener("pointerdown", onGesture, { once: true });
-      window.addEventListener("touchstart", onGesture, { once: true });
-      window.addEventListener("keydown", onGesture, { once: true });
-    }
-  } catch (_) { }
-}
-
-function scheduleBells(ctx: AudioContext) {
-  try {
-
-    function bell(freq: number, gain: number, startTime: number, decay: number) {
-      const osc = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const env = ctx.createGain();
-      const reverb = ctx.createGain();
-      osc.connect(env);
-      osc2.connect(env);
-      env.connect(reverb);
-      reverb.connect(ctx.destination);
-      osc.type = "sine";
-      osc2.type = "sine";
-      osc.frequency.value = freq;
-      osc2.frequency.value = freq * 2.756;
-      reverb.gain.value = 0.85;
-      env.gain.setValueAtTime(0, startTime);
-      env.gain.linearRampToValueAtTime(gain, startTime + 0.012);
-      env.gain.exponentialRampToValueAtTime(gain * 0.3, startTime + 0.3);
-      env.gain.exponentialRampToValueAtTime(0.0001, startTime + decay);
-      osc.start(startTime); osc.stop(startTime + decay);
-      osc2.start(startTime); osc2.stop(startTime + decay);
-    }
-
-    const t = ctx.currentTime;
-    bell(220.00, 0.35, t, 4.5);
-    bell(329.63, 0.22, t, 3.8);
-    bell(440.00, 0.16, t, 3.2);
-    bell(659.25, 0.09, t, 2.5);
-    bell(220.00, 0.18, t + 0.5, 3.5);
-    bell(329.63, 0.11, t + 0.5, 3.0);
-    bell(523.25, 0.14, t + 1.0, 3.0);
-    bell(659.25, 0.09, t + 1.2, 2.5);
-    bell(880.00, 0.06, t + 1.4, 2.0);
-  } catch (_) { }
 }
 
 interface Props { onFinish: () => void }
