@@ -1,6 +1,6 @@
-# Coptic Khmi - Desktop
+# Coptic Khmi - Linux
 
-Windows desktop version of the Coptic dictionary mobile app (`coptic-dictionary-mobile`).
+Linux version of the Coptic dictionary mobile app (`coptic-dictionary-mobile`).
 It runs the same React Native screens and data (dictionary, Bible, Learn Coptic, training, etc.) through
 `react-native-web` inside an Electron window. The mobile repo is not modified; this is a separate copy.
 
@@ -14,14 +14,14 @@ npm start              # opens the Electron window
 
 Needs Node 20+.
 
-## Build a Windows app
+## Build a Linux app
 
 ```
-npm run dist:win       # installer + portable .exe in release/ (run on Windows)
+npm run dist:linux     # AppImage + .deb in release/ (run on Linux)
 ```
 
-Or without installing: `npx @electron/packager . "Coptic Khmi" --platform=win32 --arch=x64 --out=release --overwrite`
-after `npm run build:web`.
+Or unpackaged: `npx electron-builder --linux dir` after `npm run build:web`, then run
+`release/linux-unpacked/coptic-dictionary-linux`.
 
 ## What differs from mobile
 

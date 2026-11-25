@@ -1,12 +1,13 @@
 {
-  "name": "coptic-dictionary-desktop",
+  "name": "coptic-dictionary-linux",
   "version": "1.0.9",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
     "build:web": "expo export -p web",
     "start": "electron electron/main.js",
-    "dist:win": "npm run build:web && electron-builder --win --x64"
+    "dist:win": "npm run build:web && electron-builder --win --x64",
+    "dist:linux": "npm run build:web && electron-builder --linux --x64"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
@@ -85,14 +86,15 @@
     "strip-ansi": "^7.2.0",
     "word-extractor": "^1.0.4"
   },
-  "description": "Coptic dictionary desktop app (Electron)",
+  "description": "Coptic dictionary Linux app (Electron)",
   "build": {
     "appId": "com.khmi.copticdictionary.desktop",
     "productName": "Coptic Khmi",
     "files": [
       "electron/**",
       "dist/**",
-      "assets/images/icon.png"
+      "assets/images/icon.png",
+      "!node_modules/**"
     ],
     "win": {
       "target": [
@@ -103,6 +105,24 @@
     },
     "extraMetadata": {
       "main": "electron/main.js"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "icon": "assets/images/icon.png",
+      "artifactName": "Coptic-Khmi-Linux-x64.${ext}",
+      "maintainer": "abr429701-oss <abr429701-oss@users.noreply.github.com>"
+    },
+    "artifactName": "Coptic-Khmi-Linux-x64.${ext}",
+    "directories": {
+      "output": "release"
     }
+  },
+  "author": {
+    "name": "abr429701-oss",
+    "email": "abr429701-oss@users.noreply.github.com"
   }
 }
