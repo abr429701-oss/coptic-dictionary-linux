@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, Menu, session } = require('electron');
+const { app, BrowserWindow, shell, Menu, session, dialog } = require('electron');
 const https = require('https');
 const http = require('http');
 const fs = require('fs');
@@ -158,8 +158,13 @@ function fetchDrive(url, req, res, hops) {
   }).on('error', () => { res.writeHead(502); res.end(); });
 }
 
+// Fixed loopback port: localStorage (favorites, history, settings) is keyed to the
+// http://127.0.0.1:PORT origin, so the port must be stable across restarts or saved
+// data is silently lost. Never fall back to an ephemeral port: if the port is taken
+// by a foreign process we stop with a clear error instead of degrading silently.
+const FIXED_PORT = 47839;
 function startServer(root) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const srv = http.createServer((req, res) => {
       if (req.url.startsWith('/__fs/')) return handleFs(req, res);
       const gm = req.url.match(/^\/gdrive\/([A-Za-z0-9_-]+)/);
@@ -171,13 +176,22 @@ function startServer(root) {
       res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' });
       fs.createReadStream(f).pipe(res);
     });
-    srv.listen(0, '127.0.0.1', () => resolve(srv.address().port));
+    srv.once('error', reject);
+    srv.listen(FIXED_PORT, '127.0.0.1', () => resolve(srv.address().port));
   });
 }
 
 async function createWindow() {
   const root = path.join(__dirname, '..', 'dist');
-  const port = await startServer(root);
+  let port;
+  try {
+    port = await startServer(root);
+  } catch (err) {
+    dialog.showErrorBox('Coptic Khmi',
+      'Local port ' + FIXED_PORT + ' is already in use by another program. The app needs this port to keep your favorites and settings, so it cannot start. Close the other program (or any other copy of this app) and try again.');
+    app.quit();
+    return;
+  }
   session.defaultSession.webRequest.onBeforeRequest(
     { urls: ['https://drive.google.com/uc*'] },
     (details, cb) => {
@@ -217,5 +231,16 @@ async function createWindow() {
   win.loadURL(`http://127.0.0.1:${port}/`);
 }
 
-app.whenReady().then(createWindow);
+// Single instance: a second copy would collide on the fixed port (and on the same
+// Chromium profile). Focus the running window instead of opening a degraded one.
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const wins = BrowserWindow.getAllWindows();
+    if (wins.length) { if (wins[0].isMinimized()) wins[0].restore(); wins[0].focus(); }
+  });
+  app.whenReady().then(createWindow);
+}
 app.on('window-all-closed', () => app.quit());
