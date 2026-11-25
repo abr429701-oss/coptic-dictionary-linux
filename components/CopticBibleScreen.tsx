@@ -1161,7 +1161,7 @@ export function CopticBibleScreen() {
       const excelName = `Bible_${safeBookName}_Chapter_${selectedChapter.num}.xlsx`;
       const excelFile = new File(Paths.cache, excelName);
 
-      excelFile.write(workbookBytes);
+      await excelFile.write(workbookBytes);
       await Sharing.shareAsync(excelFile.uri, {
         UTI: "org.openxmlformats.spreadsheetml.sheet",
         mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

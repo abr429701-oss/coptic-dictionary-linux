@@ -100,3 +100,39 @@ export default {
   copyAsync, moveAsync, readAsStringAsync, writeAsStringAsync, downloadAsync, createDownloadResumable, DownloadResumable,
   StorageAccessFramework, getContentUriAsync,
 };
+
+// --- Minimal expo-file-system "next" API (File/Paths) for desktop ---
+// Used by Bible Excel export (components/CopticBibleScreen.tsx).
+function bytesToBase64(bytes: Uint8Array): string {
+  let bin = "";
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + CHUNK)) as any);
+  }
+  return btoa(bin);
+}
+function joinUri(...parts: any[]): string {
+  const segs = parts.map((p) => (typeof p === "string" ? p : (p && p.uri) || ""));
+  const first = (segs[0] || "").replace(/\/+$/, "");
+  const rest = segs.slice(1).map((s) => s.replace(/^\/+|\/+$/g, ""));
+  return [first, ...rest].filter(Boolean).join("/");
+}
+export const Paths = { cache: "file:///cache/", document: "file:///docs/" };
+export class File {
+  uri: string;
+  constructor(...parts: any[]) { this.uri = joinUri(...parts); }
+  get name(): string { return decodeURIComponent(this.uri.split("?")[0].split("/").pop() || ""); }
+  get exists(): boolean { return true; }
+  async write(data: Uint8Array | string): Promise<void> {
+    if (typeof data === "string") {
+      await writeAsStringAsync(this.uri, data, { encoding: EncodingType.UTF8 });
+    } else {
+      await writeAsStringAsync(this.uri, bytesToBase64(data), { encoding: EncodingType.Base64 });
+    }
+  }
+  async delete(): Promise<void> { await deleteAsync(this.uri); }
+}
+export class Directory {
+  uri: string;
+  constructor(...parts: any[]) { this.uri = joinUri(...parts); }
+}
