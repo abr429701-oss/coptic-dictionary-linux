@@ -60,6 +60,7 @@ import {
   Cinzel_700Bold,
 } from "@expo-google-fonts/cinzel";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DesktopUpdateNotice } from "@/components/DesktopUpdateNotice";
 import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect, useRef, useState, Suspense } from "react";
@@ -337,6 +338,9 @@ function AppContent() {
       {/* Desktop: mobile push-notification modal disabled */}
 
       {/* Desktop: mobile store update prompt disabled */}
+
+      {/* Desktop (Electron) update notice: reads coptic-khmi-updates latest-<platform>.json */}
+      <DesktopUpdateNotice />
     </QueryClientProvider>
   );
 }
