@@ -67,6 +67,35 @@ const WORD = ["Ⲭ", "ⲏ", "ⲙ", "ⲓ"];
 // an immediate resume (works when the page already has interaction), and
 // otherwise defer the chime to the first tap/keypress. We never claim audible
 // playback without a gesture — the platform forbids it.
+
+// Exact Android startup sound: the same startup_bell.wav asset the native app
+// plays (sha256 df4af4a9...), not a synthesis. On Electron the autoplay policy
+// allows immediate playback; in a regular browser the play() promise rejects
+// until a user gesture, so we retry once on the first tap/keypress.
+const STARTUP_WAV = require("@/assets/sounds/startup_bell.wav");
+function playOriginalStartupSound() {
+  try {
+    const asset: any = STARTUP_WAV;
+    const url = typeof asset === "string" ? asset : (asset && asset.uri) || String(asset);
+    const el = new window.Audio(url);
+    el.volume = 1.0;
+    el.preload = "auto";
+    let fellBack = false;
+    const synthFallback = () => { if (!fellBack) { fellBack = true; playWebChime(); } };
+    const armGesture = () => {
+      const once = () => { el.play().catch(() => { }); };
+      window.addEventListener("pointerdown", once, { once: true });
+      window.addEventListener("touchstart", once, { once: true });
+      window.addEventListener("keydown", once, { once: true });
+    };
+    el.addEventListener("error", synthFallback, { once: true });
+    const pr = el.play();
+    if (pr && typeof pr.catch === "function") pr.catch(() => armGesture());
+  } catch (_) {
+    playWebChime();
+  }
+}
+
 function playWebChime() {
   try {
     const AC = window.AudioContext || (window as any).webkitAudioContext;
@@ -188,7 +217,7 @@ export function SplashAnimation({ onFinish }: Props) {
         if (Platform.OS === "web") {
           if (!introSoundStarted) {
             introSoundStarted = true;
-            playWebChime();
+            playOriginalStartupSound();
           }
           audioSafetyTimer = setTimeout(() => {
             if (mounted) setAudioFinished(true);
