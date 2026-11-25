@@ -18,6 +18,15 @@ contextBridge.exposeInMainWorld('khmiUpdate', {
   arch: process.arch,
 });
 
+contextBridge.exposeInMainWorld('khmiBackground', {
+  getSettings: () => ipcRenderer.invoke('background.getSettings'),
+  setBackgroundMode: (on) => ipcRenderer.invoke('background.setBackgroundMode', !!on),
+  setStartAtLogin: (on) => ipcRenderer.invoke('background.setStartAtLogin', !!on),
+  registerHardwareId: (id) => ipcRenderer.invoke('background.registerHardwareId', String(id || '')),
+  getToastedLegacyIds: () => ipcRenderer.invoke('background.getToastedLegacyIds'),
+  seedShownIds: (ids) => ipcRenderer.invoke('background.seedShownIds', ids),
+});
+
 contextBridge.exposeInMainWorld('khmiNotifications', {
   // items[] -> { accepted, rejected }; items validated in main
   syncSchedule: (items) => ipcRenderer.invoke('notifications.syncSchedule', items),

@@ -2,7 +2,7 @@
   "expo": {
     "name": "coptic \u2cad\u2c8f\u2c99\u2c93",
     "slug": "coptic-dictionary",
-    "version": "1.0.14",
+    "version": "1.0.15",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "coptic-dictionary",

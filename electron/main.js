@@ -215,12 +215,16 @@ async function createWindow() {
     item.setSavePath(target);
     item.once('done', (_ev, state) => { if (state === 'completed' && !process.env.NO_REVEAL) shell.showItemInFolder(target); });
   });
+  const iconPath = path.join(__dirname, '..', 'assets', 'images', 'icon.png');
   const win = new BrowserWindow({
     width: 1280, height: 900, minWidth: 420, minHeight: 600,
     backgroundColor: '#070202', title: 'Coptic ⲭⲏⲙⲓ',
-    icon: path.join(__dirname, '..', 'assets', 'images', 'icon.png'),
+    icon: iconPath,
     webPreferences: { contextIsolation: true, autoplayPolicy: 'no-user-gesture-required', preload: path.join(__dirname, 'preload.js') },
   });
+  const backgroundHost = require('./backgroundHost').initBackgroundHost({ getWindow: () => win, iconPath });
+  backgroundHost.attachWindow(win);
+  if (backgroundHost.startedAtLogin) win.hide();
   Menu.setApplicationMenu(null);
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
   const applyZoom = () => {
@@ -268,8 +272,12 @@ if (!gotLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    const wins = BrowserWindow.getAllWindows();
-    if (wins.length) { if (wins[0].isMinimized()) wins[0].restore(); wins[0].focus(); }
+    const all = BrowserWindow.getAllWindows();
+    const w = all[0];
+    console.log(`[background] second-instance: windows=${all.length} destroyed=${w ? w.isDestroyed() : 'n/a'} visible=${w && !w.isDestroyed() ? w.isVisible() : 'n/a'}`);
+    // w.show() matters: a tray-hidden window is not 'minimized', so restore() alone
+    // leaves it hidden and a relaunch from the OS icon would appear to do nothing.
+    if (w && !w.isDestroyed()) { if (w.isMinimized()) w.restore(); w.show(); w.focus(); }
   });
   app.whenReady().then(createWindow);
 }

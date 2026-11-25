@@ -433,6 +433,46 @@ export function useExpoPushNotifications(splashDone: boolean = true) {
   /* ------------------------------------------------------------
    * 2️⃣ مراقبة Google Sheet (Polling) لإظهار النافذة الداخلية
    * ------------------------------------------------------------ */
+  // Desktop background mode bridge (no-op outside Electron): give the main-process toaster
+  // our hardware id so targeted rows resolve identically, and absorb ids it already toasted
+  // while the window was hidden so the in-app modal does not re-present them.
+  useEffect(() => {
+    const bridge = (globalThis as any).khmiBackground;
+    if (!bridge) return;
+    let cancelled = false;
+    const syncToasted = async () => {
+      try {
+        const ids: string[] = await bridge.getToastedLegacyIds();
+        if (!ids?.length || cancelled) return;
+        const stored = await AsyncStorage.getItem(CACHE_KEY);
+        const shownIds: string[] = stored ? JSON.parse(stored) : [];
+        const merged = [...shownIds];
+        for (const id of ids) if (!merged.includes(id)) merged.push(id);
+        if (merged.length !== shownIds.length) {
+          await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(merged.slice(-40)));
+        }
+      } catch { /* best effort */ }
+    };
+    const pushShown = async () => {
+      try {
+        const stored = await AsyncStorage.getItem(CACHE_KEY);
+        const shownIds: string[] = stored ? JSON.parse(stored) : [];
+        if (shownIds.length) await bridge.seedShownIds(shownIds);
+      } catch { /* best effort */ }
+    };
+    (async () => {
+      try { bridge.registerHardwareId(await getHardwareDeviceId()); } catch { /* best effort */ }
+      await pushShown();
+      await syncToasted();
+    })();
+    const onVis = () => { if (typeof document !== 'undefined' && !document.hidden) syncToasted(); };
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis);
+    return () => {
+      cancelled = true;
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
+
   const checkSheet = useCallback(async (isInitialFetch: boolean = false) => {
     try {
       // قراءة الأعمدة A‑F من شيت KHMI_NOFICATION تحديداً

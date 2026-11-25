@@ -15,6 +15,7 @@ import {
   Animated,
   Share,
   KeyboardAvoidingView,
+  Switch,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
@@ -45,6 +46,29 @@ export default function AboutScreen({ compactHeader = false }: { compactHeader?:
   const bottomPad = Platform.OS === "web" ? 34 + 84 : insets.bottom + 80;
 
   const [showModal, setShowModal] = useState(false);
+
+  // Desktop background mode (Electron only): close-to-tray + optional login start.
+  // Both default OFF and are never enabled silently; turning background OFF also clears
+  // the login item in the main process (contract §3.4).
+  const khmiBackground = (globalThis as any).khmiBackground;
+  const [bgMode, setBgMode] = useState(false);
+  const [loginStart, setLoginStart] = useState(false);
+  useEffect(() => {
+    if (!khmiBackground) return;
+    khmiBackground.getSettings().then((s: any) => {
+      setBgMode(!!s?.backgroundMode);
+      setLoginStart(!!s?.startAtLogin);
+    }).catch(() => {});
+  }, []);
+  const toggleBgMode = async (on: boolean) => {
+    setBgMode(on);
+    if (!on) setLoginStart(false);
+    try { const s = await khmiBackground.setBackgroundMode(on); setBgMode(!!s?.backgroundMode); setLoginStart(!!s?.startAtLogin); } catch {}
+  };
+  const toggleLoginStart = async (on: boolean) => {
+    setLoginStart(on);
+    try { const s = await khmiBackground.setStartAtLogin(on); setLoginStart(!!s?.startAtLogin); } catch {}
+  };
   const [suggestion, setSuggestion] = useState("");
   const [sending, setSending] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -485,6 +509,29 @@ export default function AboutScreen({ compactHeader = false }: { compactHeader?:
             </View>
           )}
         </View>}
+
+        {khmiBackground && (
+          <View style={styles.section}>
+            <View style={[styles.shareBtn, rowStyle, { backgroundColor: colors.card, borderColor: colors.primary }]}>
+              <View style={[styles.shareIconBg, { backgroundColor: colors.tagBg }]}>
+                <Feather name="bell" size={22} color={colors.primary} />
+              </View>
+              <Text style={[styles.shareLabel, { color: colors.text, textAlign }]}>
+                {lang === "ar" ? "إبقاء التطبيق يعمل في الخلفية عند قفل النافذة" : "Keep running in the background when the window is closed"}
+              </Text>
+              <Switch value={bgMode} onValueChange={toggleBgMode} trackColor={{ true: colors.primary }} />
+            </View>
+            <View style={[styles.shareBtn, rowStyle, { backgroundColor: colors.card, borderColor: colors.border, opacity: bgMode ? 1 : 0.5 }]}>
+              <View style={[styles.shareIconBg, { backgroundColor: colors.tagBg }]}>
+                <Feather name="power" size={22} color={colors.primary} />
+              </View>
+              <Text style={[styles.shareLabel, { color: colors.text, textAlign }]}>
+                {lang === "ar" ? "تشغيل التطبيق مع بداية الجهاز" : "Start the app at login"}
+              </Text>
+              <Switch value={loginStart} onValueChange={toggleLoginStart} disabled={!bgMode} trackColor={{ true: colors.primary }} />
+            </View>
+          </View>
+        )}
 
         <Modal visible={showModal} animationType="fade" transparent onRequestClose={() => setShowModal(false)}>
           <View style={styles.modalOverlay}>
