@@ -88,6 +88,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { FavoritesProvider } from "@/contexts/FavoritesContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { HistoryProvider } from "@/contexts/HistoryContext";
+import { useSavedRecordReconcile } from "@/hooks/useSavedRecordReconcile";
 import { SplashProvider, useSplash } from "@/contexts/SplashContext";
 import { SplashAnimation } from "@/components/SplashAnimation";
 import { StorageProvider } from "@/contexts/StorageContext";
@@ -279,6 +280,12 @@ function RootLayoutNav() {
   );
 }
 
+// Runs hooks that need the query client, inside QueryClientProvider.
+function PostLoadEffects() {
+  useSavedRecordReconcile();
+  return null;
+}
+
 function AppContent() {
   const { isAdminMode, isLoaded: isAdminLoaded } = useAdmin();
   const { config, remoteSettings } = useAppConfig();
@@ -320,6 +327,7 @@ function AppContent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <PostLoadEffects />
       <View
         style={{ flex: 1, opacity: splashDone ? 1 : 0 }}
         pointerEvents={splashDone ? "auto" : "none"}

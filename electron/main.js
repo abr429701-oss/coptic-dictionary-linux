@@ -257,6 +257,7 @@ function initNotifications(getWindow) {
     notificationIpcRegistered = true;
     ipcMain.handle('notifications.syncSchedule', (_e, items) => notificationScheduler.syncSchedule(items));
     ipcMain.handle('notifications.showOnce', (_e, msg) => notificationScheduler.showOnce(msg));
+    require('./updater').registerIpc(ipcMain);
   }
 }
 
