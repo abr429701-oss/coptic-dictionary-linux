@@ -1207,6 +1207,37 @@ export function LearnCopticScreen() {
     return undefined;
   };
 
+  // فحص قرص سريع عند فتح الشفوي/الملخص: نفس حماية فجوة إعادة الربط لباقي وسائط الدرس
+  const resolveLocalMediaOnDisk = async (lesson: Lesson): Promise<{ localOral?: string; localSummary?: string }> => {
+    const out: { localOral?: string; localSummary?: string } = {};
+    if (isWeb || !STORAGE_DIR) return out;
+    const isL2 = lesson.level === "2" || lesson.level === "المستوى الثاني";
+    if (!lesson.localOral && !isL2) {
+      const oId = extractDriveId(lesson.oralId || "");
+      // نفس حماية linkLocalLessons: المعرف يجب أن يكون معرف درايف فعلي وليس نصاً
+      if (oId && oId.length < 100 && !oId.includes(" ") && !oId.includes("\n")) {
+        const oPath = STORAGE_DIR + `o_${oId}.jpg`;
+        const oInfo = await FileSystem.getInfoAsync(oPath).catch(() => null);
+        if (oInfo && oInfo.exists && !oInfo.isDirectory) out.localOral = oPath;
+      }
+    }
+    if (!lesson.localSummary && lesson.summaryId) {
+      const sPath = STORAGE_DIR + `s_${lesson.summaryId}.jpg`;
+      const sInfo = await FileSystem.getInfoAsync(sPath).catch(() => null);
+      if (sInfo && sInfo.exists && !sInfo.isDirectory) out.localSummary = sPath;
+    }
+    return out;
+  };
+
+  // دمج أي وسائط موجودة على القرص في عنصر الدرس عند فتح عارضه + عكسها على حالة القائمة
+  const withDiskMedia = async (item: Lesson): Promise<Lesson> => {
+    const onDisk = await resolveLocalMediaOnDisk(item);
+    if (!onDisk.localOral && !onDisk.localSummary) return item;
+    const merged = { ...item, ...onDisk };
+    setLessons(prev => prev.map(l => (l.videoId === item.videoId && l.title === item.title) ? { ...l, ...onDisk } : l));
+    return merged;
+  };
+
   const fetchLessons = async (isSilent = false) => {
     void isSilent;
     // Load the cached live list once; the bundled catalog already renders immediately.
@@ -2834,7 +2865,7 @@ export function LearnCopticScreen() {
         {/* أزرار الإجراءات: ملخص، تدريب/شفوي، امتحان */}
         <View style={styles.premiumActionsBar}>
           {item.summaryId && (
-            <TouchableOpacity style={styles.premiumActionBtn} onPress={() => { triggerHaptic(); setViewingSummary(item); logActivity("modal_open", undefined, `Summary: ${item.title}`); }}>
+            <TouchableOpacity style={styles.premiumActionBtn} onPress={async () => { triggerHaptic(); setViewingSummary(await withDiskMedia(item)); logActivity("modal_open", undefined, `Summary: ${item.title}`); }}>
               <LinearGradient colors={["#9b59b6", "#8e44ad"]} style={styles.premiumActionInner}>
                 <Feather name="image" size={18} color="#FFF" />
                 <Text style={styles.premiumActionTxt}>{buttonLabel("button_lesson_summary", "ملخص")}</Text>
@@ -2842,7 +2873,7 @@ export function LearnCopticScreen() {
             </TouchableOpacity>
           )}
           {!(item.hideKey?.includes("ش") || item.hideKey?.includes("ت")) && (
-            <TouchableOpacity style={styles.premiumActionBtn} onPress={() => { triggerHaptic(); setViewingOral(item); logActivity("modal_open", undefined, `Oral/Training: ${item.title}`); }}>
+            <TouchableOpacity style={styles.premiumActionBtn} onPress={async () => { triggerHaptic(); setViewingOral(await withDiskMedia(item)); logActivity("modal_open", undefined, `Oral/Training: ${item.title}`); }}>
               <LinearGradient colors={["#C8A951", "#8B6B1E"]} style={styles.premiumActionInner}>
                 <Feather name={(item.level === "2" || item.level === "المستوى الثاني") ? "book-open" : "mic"} size={18} color="#FFF" />
                 <Text style={styles.premiumActionTxt}>{buttonLabel("button_lesson_training", (item.level === "2" || item.level === "المستوى الثاني") ? "التدريب" : "الشفوي")}</Text>
