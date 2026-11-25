@@ -1,4 +1,5 @@
-const { app, BrowserWindow, shell, Menu, session, dialog } = require('electron');
+const { app, BrowserWindow, shell, Menu, session, dialog, ipcMain, Notification, powerMonitor } = require('electron');
+const { NotificationScheduler } = require('./notifications');
 const https = require('https');
 const http = require('http');
 const fs = require('fs');
@@ -218,7 +219,7 @@ async function createWindow() {
     width: 1280, height: 900, minWidth: 420, minHeight: 600,
     backgroundColor: '#070202', title: 'Coptic ⲭⲏⲙⲓ',
     icon: path.join(__dirname, '..', 'assets', 'images', 'icon.png'),
-    webPreferences: { contextIsolation: true, autoplayPolicy: 'no-user-gesture-required' },
+    webPreferences: { contextIsolation: true, autoplayPolicy: 'no-user-gesture-required', preload: path.join(__dirname, 'preload.js') },
   });
   Menu.setApplicationMenu(null);
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
@@ -228,7 +229,35 @@ async function createWindow() {
   };
   win.webContents.on('did-finish-load', applyZoom);
   win.on('resize', applyZoom);
+  initNotifications(() => win);
   win.loadURL(`http://127.0.0.1:${port}/`);
+}
+
+// ---- Android-parity notifications (isolated bridge, see electron/notifications.js) ----
+let notificationScheduler = null;
+let notificationIpcRegistered = false;
+function initNotifications(getWindow) {
+  if (!notificationScheduler) {
+    notificationScheduler = new NotificationScheduler({
+      NotificationImpl: Notification,
+      isSupported: () => Notification.isSupported(),
+      powerMonitor,
+      storageFile: path.join(app.getPath('userData'), 'notification-schedule.json'),
+      focusWindow: () => {
+        const w = getWindow();
+        if (w) { if (w.isMinimized()) w.restore(); w.show(); w.focus(); }
+      },
+      onOpen: (payload) => {
+        const w = getWindow();
+        if (w) w.webContents.send('khmi-notification-open', payload);
+      },
+    });
+  }
+  if (!notificationIpcRegistered) {
+    notificationIpcRegistered = true;
+    ipcMain.handle('notifications.syncSchedule', (_e, items) => notificationScheduler.syncSchedule(items));
+    ipcMain.handle('notifications.showOnce', (_e, msg) => notificationScheduler.showOnce(msg));
+  }
 }
 
 // Single instance: a second copy would collide on the fixed port (and on the same

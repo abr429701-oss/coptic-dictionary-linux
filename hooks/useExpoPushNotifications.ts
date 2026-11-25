@@ -17,6 +17,14 @@ export const APPS_SCRIPT_URL_NOTIF =
 export const CLOUDFLARE_NOTIFICATIONS_URL = 'https://coptic-app-notifications.abraammerzik56.workers.dev';
 const CACHE_KEY = 'internal_notif_cache_v10'; // لتجنب تكرار النافذة
 const SENT_DATA_KEY = 'last_sent_notif_data_v13'; // لتجنب تكرار التسجيل في الشيت
+
+// Optional native host bridge (Electron desktop). Registered by
+// useDesktopNotificationBridge on platforms with window.khmiNotifications;
+// stays null on Android/iOS, where nothing changes.
+let nativeSheetNotificationBridge: ((msgId: string, body: string) => void) | null = null;
+export function setNativeSheetNotificationBridge(fn: ((msgId: string, body: string) => void) | null) {
+  nativeSheetNotificationBridge = fn;
+}
 const NOTIF_REGISTRATION_TASK = 'NOTIF_TOKEN_SYNC';
 const TOKEN_VERIFICATION_TASK = 'TOKEN_VERIFICATION_TASK';
 const RESYNC_INTERVAL_MS = 24 * 60 * 60 * 1000; // العودة لنظام الـ 24 ساعة لمنع تكرار السجلات
@@ -451,6 +459,16 @@ export function useExpoPushNotifications(splashDone: boolean = true) {
 
             // إظهار الإشعار حتى في الفتحة الأولى إذا كانت الرسالة جديدة ولم يقرأها مسبقاً
             setNotification({ body: targetMessage });
+
+            // Desktop/native hosts: mirror the same new message as an OS
+            // notification. Same msgId event key = deduped with the modal.
+            if (nativeSheetNotificationBridge) {
+              try {
+                nativeSheetNotificationBridge(msgId, targetMessage);
+              } catch (e) {
+                console.warn('⚠️ Native sheet notification bridge failed', e);
+              }
+            }
 
             // لا نشغل الصوت للرسائل التي تم التقاطها وقت الفتح الأول الصامت لأن المستخدم لم يتفاعل معها
             if (!isInitialFetch) {

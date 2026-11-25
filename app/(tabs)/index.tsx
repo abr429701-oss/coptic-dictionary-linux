@@ -42,6 +42,7 @@ import { useSplash } from "@/contexts/SplashContext";
 import AboutScreen from "./about";
 import { logActivity, backupUserData, logSearch } from "@/hooks/useUserTracking";
 import { useDailyWord } from "@/hooks/useDailyWord";
+import { useDesktopNotificationBridge } from "@/hooks/useDesktopNotificationBridge";
 import { useAudioDownloadReminder } from "@/hooks/useAudioDownloadReminder";
 import { useAppConfig } from "@/contexts/AppConfigContext";
 
@@ -674,6 +675,7 @@ export default function DictionaryScreen() {
 
 
   useDailyWord(setSelectedEntry);
+  useDesktopNotificationBridge(setSelectedEntry);
   const copticKeyCounter = useRef(0);
   const [lastCopticKey, setLastCopticKey] = useState<{ key: string; id: number } | null>(null);
 

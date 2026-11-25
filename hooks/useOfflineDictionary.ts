@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Platform, AppState, AppStateStatus } from "react-native";
+import { DeviceEventEmitter, Platform, AppState, AppStateStatus } from "react-native";
 import NetInfo from "@react-native-community/netinfo";
 import {
   AUDIO_SIZE_IS_KNOWN,
@@ -351,6 +351,7 @@ export function useOfflineDictionary(): OfflineDictionary {
           setEntries(freshEntries);
           setIsOfflineReady(freshEntries.length > 0);
           await saveEntries(freshEntries).catch(() => undefined);
+          DeviceEventEmitter.emit("khmi_entries_saved");
           refreshAudioSize(freshEntries);
         }
 
