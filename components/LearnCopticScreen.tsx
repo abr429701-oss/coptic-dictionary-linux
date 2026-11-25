@@ -998,6 +998,8 @@ export function LearnCopticScreen() {
 
   useEffect(() => {
     const init = async () => {
+      // ابدأ ربط الدروس بالكاش والملفات المحلية فوراً قبل أي انتظار شبكة
+      fetchLessons();
       // تحميل كافة الكاشات للذاكرة الحية فوراً (Zero Latency)
       try {
         for (let lvl of ["1", "2"]) {
@@ -1025,16 +1027,18 @@ export function LearnCopticScreen() {
         const dirInfo = await FileSystem.getInfoAsync(STORAGE_DIR);
         if (!dirInfo.exists) await FileSystem.makeDirectoryAsync(STORAGE_DIR, { intermediates: true });
 
-        // التأكد من وجود الغلاف أوفلاين
-        const coverInfo = await FileSystem.getInfoAsync(LOCAL_COVER_PATH);
-        if (coverInfo.exists) {
-          setLocalCoverExists(true);
-        } else {
+        // الغلاف يُجلب في الخلفية دون حجب ربط المقاطع المحلية
+        void (async () => {
           try {
+            const coverInfo = await FileSystem.getInfoAsync(LOCAL_COVER_PATH);
+            if (coverInfo.exists) {
+              setLocalCoverExists(true);
+              return;
+            }
             await FileSystem.downloadAsync(`https://drive.google.com/uc?export=download&id=${GLOBAL_COVER_ID}`, LOCAL_COVER_PATH);
             setLocalCoverExists(true);
           } catch (e) { console.log("Cover download error", e); }
-        }
+        })();
       }
 
       const email = await AsyncStorage.getItem("@user_email");
@@ -1045,9 +1049,6 @@ export function LearnCopticScreen() {
 
       const positions = await AsyncStorage.getItem("@playback_positions_v1");
       if (positions) setPlaybackPositions(JSON.parse(positions));
-
-
-      fetchLessons();
     };
     init();
 
@@ -1195,6 +1196,17 @@ export function LearnCopticScreen() {
     }));
   };
 
+  // فحص قرص سريع لدرس واحد عند الضغط: الملف قد يكون محملاً قبل اكتمال إعادة الربط بعد إعادة التشغيل
+  const resolveLocalVideoOnDisk = async (lesson: Lesson): Promise<string | undefined> => {
+    if (isWeb || !STORAGE_DIR) return undefined;
+    const vId = extractDriveId(lesson.videoId);
+    if (!vId) return undefined;
+    const vPath = STORAGE_DIR + `v_${vId}.mp4`;
+    const info = await FileSystem.getInfoAsync(vPath).catch(() => null);
+    if (info && info.exists && !info.isDirectory && (info.size === undefined || info.size > 100 * 1024)) return vPath;
+    return undefined;
+  };
+
   const fetchLessons = async (isSilent = false) => {
     void isSilent;
     // Load the cached live list once; the bundled catalog already renders immediately.
@@ -1210,6 +1222,9 @@ export function LearnCopticScreen() {
             setLessons(linked);
           }
         } catch { }
+      } else {
+        // أول تشغيل بدون كاش: اربط القائمة المدمجة بأي ملفات موجودة على القرص فوراً دون انتظار الشبكة
+        try { setLessons(await linkLocalLessons(INITIAL_LESSON_DATA)); } catch { }
       }
     }
 
@@ -2758,10 +2773,19 @@ export function LearnCopticScreen() {
       <Animated.View entering={FadeInDown.delay(index * 100)} style={styles.lessonItemContainer}>
         <View style={[styles.lessonCard, { backgroundColor: isDark ? "#1C1B1A" : "#FFFFFF", borderColor: isDark ? "#39342B" : "#EAE5DC" }]}>
           <View style={styles.videoHost}>
-            <TouchableOpacity onPress={() => {
+            <TouchableOpacity onPress={async () => {
               triggerHaptic(Haptics.ImpactFeedbackStyle.Medium);
-              setActiveVideo(item);
-              markAsWatched(item);
+              let videoToPlay = item;
+              if (!item.localVideo) {
+                // فحص فوري على القرص قبل اختيار المصدر: قد يكون الملف محملاً قبل اكتمال إعادة الربط
+                const onDisk = await resolveLocalVideoOnDisk(item);
+                if (onDisk) {
+                  videoToPlay = { ...item, localVideo: onDisk };
+                  setLessons(prev => prev.map(l => (l.videoId === item.videoId && l.title === item.title) ? { ...l, localVideo: onDisk } : l));
+                }
+              }
+              setActiveVideo(videoToPlay);
+              markAsWatched(videoToPlay);
               logActivity("lesson_view", undefined, item.title); // تتبع المشاهدة للرؤى
             }} style={styles.thumbWrapper}>
               <ImageBackground
