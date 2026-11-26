@@ -1,5 +1,6 @@
 const { app, BrowserWindow, shell, Menu, session, dialog, ipcMain, Notification, powerMonitor } = require('electron');
 const { NotificationScheduler } = require('./notifications');
+const biblePack = require('./biblePack');
 const https = require('https');
 const http = require('http');
 const fs = require('fs');
@@ -171,6 +172,7 @@ function startServer(root) {
       const gm = req.url.match(/^\/gdrive\/([A-Za-z0-9_-]+)/);
       if (gm) return proxyDrive(gm[1], req, res);
       let p = decodeURIComponent(req.url.split('?')[0]);
+      if (p.startsWith('/bible/')) return serveBible(p, res, root);
       let f = path.normalize(path.join(root, p));
       if (!f.startsWith(root)) { res.writeHead(403); return res.end(); }
       if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(root, 'index.html');
@@ -180,6 +182,30 @@ function startServer(root) {
     srv.once('error', reject);
     srv.listen(FIXED_PORT, '127.0.0.1', () => resolve(srv.address().port));
   });
+}
+
+// Bible JSON is stored as one compressed pack (bundled, or downloaded once when
+// KHMI_BIBLE_URL / BIBLE_PACK_URL is set and no bundled pack exists), unpacked to userData on first use.
+const BIBLE_PACK_URL = process.env.KHMI_BIBLE_URL || '';
+let biblePromise = null;
+function bibleReady(root) {
+  if (!biblePromise) {
+    biblePromise = biblePack.ensureBible({
+      cacheDir: path.join(app.getPath('userData'), 'bible'),
+      bundledPath: path.join(root, biblePack.PACK_NAME),
+      url: BIBLE_PACK_URL,
+    }).catch((e) => { biblePromise = null; throw e; });
+  }
+  return biblePromise;
+}
+async function serveBible(p, res, root) {
+  try {
+    const { dir } = await bibleReady(root);
+    const f = path.normalize(path.join(dir, p.slice('/bible/'.length)));
+    if (!f.startsWith(dir) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    fs.createReadStream(f).pipe(res);
+  } catch (e) { res.writeHead(503); res.end(); }
 }
 
 async function createWindow() {

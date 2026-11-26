@@ -4,7 +4,7 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "build:web": "expo export -p web",
+    "build:web": "expo export -p web && node scripts/pack-bible.js",
     "start": "electron electron/main.js",
     "dist:win": "npm run build:web && electron-builder --win --x64",
     "dist:linux": "npm run build:web && electron-builder --linux dir && sh scripts/embed-dist-assets.sh"
@@ -115,7 +115,12 @@
     "artifactName": "Coptic-Khmi-Linux-x64.${ext}",
     "directories": {
       "output": "release"
-    }
+    },
+    "electronLanguages": [
+      "en-US",
+      "ar"
+    ],
+    "compression": "maximum"
   },
   "author": {
     "name": "abr429701-oss",
