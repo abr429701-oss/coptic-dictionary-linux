@@ -157,7 +157,19 @@ async function resolveDeviceId(): Promise<string> {
 async function restoreDeviceIdFromSheet(hardwareId: string): Promise<string | null> {
   try {
     const url = `${SCRIPT_URL}?action=getUser&hardwareId=${encodeURIComponent(hardwareId)}`;
-    const response = await fetch(url);
+    // The sheet backend can take 45s+ to answer getUser for a device it has
+    // never seen. Without a bound, first-launch device registration stalls
+    // behind this lookup and the notifications-sheet row is never written.
+    // Restoring a prior device id is best-effort: if the sheet is slow, fall
+    // through and generate a fresh local id so registration proceeds.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    let response: Response;
+    try {
+      response = await fetch(url, { signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
     const data = await response.json();
     if (data.success && data.deviceId) return data.deviceId;
     return null;
