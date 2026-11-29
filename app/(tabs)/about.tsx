@@ -545,7 +545,7 @@ export default function AboutScreen({ compactHeader = false }: { compactHeader?:
                 style={[styles.suggestionInput, {
                   color: colors.text,
                   borderColor: colors.border,
-                  textAlign: lang === "ar" ? "right" : "left",
+                  textAlign: lang === "ar" ? "left" : "right",
                   writingDirection: lang === "ar" ? "rtl" : "ltr",
                 }]}
                 placeholder={t.about.suggestions.placeholder}
@@ -676,8 +676,8 @@ const styles = StyleSheet.create({
   featureTitle: { fontSize: 16, fontFamily: "Inter_600SemiBold", marginBottom: 4 },
   featureDesc: { fontSize: 13.5, fontFamily: "Inter_400Regular", lineHeight: 20 },
   sourceCard: { borderRadius: 16, borderWidth: 1, padding: 16, marginBottom: 11, gap: 8 },
-  sourceTitle: { fontSize: 14, fontFamily: "Cairo_700Bold", textAlign: "right", lineHeight: 23 },
-  sourceText: { fontSize: 13, fontFamily: "Cairo_400Regular", textAlign: "right", writingDirection: "rtl", lineHeight: 23 },
+  sourceTitle: { fontSize: 14, fontFamily: "Cairo_700Bold", textAlign: "left", lineHeight: 23 },
+  sourceText: { fontSize: 13, fontFamily: "Cairo_400Regular", textAlign: "left", writingDirection: "rtl", lineHeight: 23 },
   socialGrid: { flexDirection: "row", gap: 12 },
   socialCard: { flex: 1, borderRadius: 16, borderWidth: 1.5, padding: 16, alignItems: "center", gap: 10 },
   socialIconBg: { width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center" },

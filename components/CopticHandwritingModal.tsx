@@ -434,7 +434,7 @@ export function CopticHandwritingModal({ visible, onClose }: Props) {
                           <Text style={{ color: colors.gold, fontFamily: "Cairo_700Bold", fontSize: 16 }}>-</Text>
                         </View>
                         <View style={{ flex: 1, paddingHorizontal: 5 }}>
-                          <Text selectable={true} style={[styles.ruleText, { color: colors.text, fontSize: 16, lineHeight: 24, textAlign: 'left' }]}>
+                          <Text selectable={true} style={[styles.ruleText, { color: colors.text, fontSize: 16, lineHeight: 24, textAlign: 'right' }]}>
                             {currentChar.char !== 'Ⲋ' && (
                               <Text style={{ fontFamily: "Cairo_700Bold", color: colors.gold }}>{t.handwriting.pronouncedAs} </Text>
                             )}

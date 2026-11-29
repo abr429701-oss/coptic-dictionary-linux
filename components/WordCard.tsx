@@ -154,7 +154,7 @@ export function WordCard({ entry, index, query, displayMeaning, forceLang, audio
                     {
                       color: copticFirst ? colors.copticText : colors.arabicText,
                       ...(compactResult ? {
-                        textAlign: "left",
+                        textAlign: "right",
                         writingDirection: queryRTL ? "rtl" : "ltr",
                         alignSelf: "stretch",
                       } : {}),
@@ -301,33 +301,33 @@ const styles = StyleSheet.create({
   arabicPrimary: {
     fontSize: 20,
     fontFamily: "Cairo_600SemiBold",
-    textAlign: "right",
+    textAlign: "left",
     writingDirection: "rtl",
     lineHeight: 30,
   },
   copticPrimary: {
     fontSize: 24,
     fontFamily: "CSAvaVeni-Regular",
-    textAlign: "right",
+    textAlign: "left",
     lineHeight: 32,
   },
   latinPrimary: {
     fontSize: 18,
     fontFamily: "Inter_600SemiBold",
-    textAlign: "left",
+    textAlign: "right",
     writingDirection: "ltr",
     lineHeight: 27,
   },
   arabicSecondary: {
     fontSize: 13,
     fontFamily: "Cairo_400Regular",
-    textAlign: "right",
+    textAlign: "left",
     writingDirection: "rtl",
   },
   copticSecondary: {
     fontSize: 16,
     fontFamily: "CSAvaVeni-Regular",
-    textAlign: "right",
+    textAlign: "left",
   },
 
   // ── الـ Chips ──────────────────────────────────────────────────────────

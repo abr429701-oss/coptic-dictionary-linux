@@ -40,7 +40,7 @@ export function NotificationModal({ notification, onClose, onOpenImage }: Notifi
             {notification.imageUrl ? <Image source={{ uri: notification.imageUrl }} style={styles.image} resizeMode="cover" /> : null}
             <Text style={[styles.message, { 
               color: isDark ? '#D1D5DB' : '#444', 
-              textAlign: isRTL ? 'right' : 'left' 
+              textAlign: isRTL ? 'left' : 'right' 
             }]}>
               {notification.body}
             </Text>
