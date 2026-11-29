@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "coptic \u2cad\u2c8f\u2c99\u2c93",
+    "name": "coptic ⲭⲏⲙⲓ",
     "slug": "coptic-dictionary",
-    "version": "1.0.16",
+    "version": "1.0.18",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "coptic-dictionary",

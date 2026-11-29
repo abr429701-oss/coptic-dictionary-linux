@@ -68,6 +68,18 @@ export function DesktopUpdateNotice() {
         if (cancelled || dismissedVersion === latest) return;
         setInfo({ ...data, version: latest });
         setVisible(true);
+        // OS-level notice too, so a user in background/tray mode still sees that
+        // an update is available (deduped per version by the native shell).
+        try {
+          const kn = (globalThis as { khmiNotifications?: { showOnce?: (m: { id: string; title: string; body: string }) => Promise<unknown> } }).khmiNotifications;
+          if (kn && typeof kn.showOnce === "function") {
+            void kn.showOnce({
+              id: `update-available-${latest}`,
+              title: "تحديث جديد من ⲭⲏⲙⲓ",
+              body: `الإصدار ${latest} متاح الآن — افتح التطبيق للتحديث`,
+            }).catch(() => {});
+          }
+        } catch {}
       } catch {
         // Offline or blocked: stay silent (offline-first app, never nag about network).
       }

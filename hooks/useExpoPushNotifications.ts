@@ -31,6 +31,38 @@ const RESYNC_INTERVAL_MS = 24 * 60 * 60 * 1000; // العودة لنظام ال�
 const TOKEN_VALIDITY_CHECK_MS = 12 * 60 * 60 * 1000; // التحقق من الصحة كل 12 ساعة
 const SYNC_SUCCESS_FLAG = '@notif/last_sync_success_v1';
 
+// Desktop builds (Electron/Tauri webview) can never hold an Expo push token, but
+// they still register a stable per-device token so the notifications sheet shows
+// a real token for Windows/Linux/macOS like Android rows do. The Apps Script
+// sender only targets tokens containing 'ExponentPushToken', so desktop tokens
+// are never pushed to by mistake; admin sheet-messages reach desktop through
+// the hardware_id polling channel (useDesktopNotificationBridge / native shell).
+const DESKTOP_TOKEN_KEY = '@khmi/desktop_push_token_v1';
+
+function generateDesktopUUID(): string {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+export function isDesktopWeb(): boolean {
+  return Platform.OS === 'web' && typeof navigator !== 'undefined' && /Electron/.test(navigator.userAgent || '');
+}
+
+async function getDesktopToken(): Promise<string> {
+  try {
+    const saved = await AsyncStorage.getItem(DESKTOP_TOKEN_KEY);
+    if (saved) return saved;
+    const t = `DesktopToken[${generateDesktopUUID()}]`;
+    await AsyncStorage.setItem(DESKTOP_TOKEN_KEY, t);
+    return t;
+  } catch {
+    return `DesktopToken[${generateDesktopUUID()}]`;
+  }
+}
+
 // ==== ضبط سلوك إشعارات Expo عندما يكون التطبيق مفتوحاً ==== //
 let isSplashDoneGlobal = false;
 
@@ -61,6 +93,11 @@ async function verifyTokenExistsInSheet(): Promise<boolean> {
     } catch (e) {
       console.log('⚠️ Failed to get fresh token for verification, using storage...');
       currentToken = (await getCurrentTokenFromStorage()) || 'no_token';
+    }
+
+    // Desktop registers its own stable token; verify that one.
+    if (currentToken === 'no_token' && isDesktopWeb()) {
+      currentToken = await getDesktopToken();
     }
 
     if (currentToken === 'no_token') return false;
@@ -159,7 +196,9 @@ export async function syncDeviceTokenWithSheet(forceResync: boolean = false) {
     const deviceId = await getDeviceId();
     const hardwareId = await getHardwareDeviceId();
     const lang = (await AsyncStorage.getItem('coptic_dictionary_language')) || 'ar';
-    const currentToken = token || 'no_token';
+    // Desktop builds register a stable DesktopToken[...] instead of 'no_token'
+    // so the sheet shows a real token per device, exactly like Android rows.
+    const currentToken = token || (isDesktopWeb() ? await getDesktopToken() : 'no_token');
 
     // Desktop/web can never hold an Expo push token (expo-notifications remote push is
     // Android/iOS-only and no web VAPID config exists), but the device must still be

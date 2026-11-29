@@ -1,6 +1,6 @@
 {
   "name": "coptic-dictionary-linux",
-  "version": "1.0.16",
+  "version": "1.0.18",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
