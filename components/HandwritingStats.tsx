@@ -141,7 +141,7 @@ export function HandwritingStats({ onClose }: { onClose?: () => void }) {
         </View>
 
         {/* Letters Grid */}
-        <Text style={[styles.sectionTitle, { color: colors.gold, textAlign: isRTL ? 'left' : 'right' }]}>{lang === 'ar' ? 'تفاصيل الحروف' : 'Letter Details'}</Text>
+        <Text style={[styles.sectionTitle, { color: colors.gold, textAlign: isRTL ? 'right' : 'left' }]}>{lang === 'ar' ? 'تفاصيل الحروف' : 'Letter Details'}</Text>
         <View style={[styles.grid, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
           {COPTIC_ALPHABET.map((item, index) => {
             const displayChar = isSmallMode ? getSmallChar(item.char) : item.char;
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   },
   summaryVal: { fontSize: 20, fontFamily: 'Cairo_700Bold', color: '#FFF', marginVertical: 5 },
   summaryLabel: { fontSize: 10, fontFamily: 'Cairo_600SemiBold', color: '#FFF', opacity: 0.9 },
-  sectionTitle: { fontSize: 18, fontFamily: 'Cairo_700Bold', marginBottom: 15, textAlign: 'left' },
+  sectionTitle: { fontSize: 18, fontFamily: 'Cairo_700Bold', marginBottom: 15, textAlign: 'right' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 },
   letterCard: {
     width: (width - 40) / 3,

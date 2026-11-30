@@ -418,7 +418,7 @@ const VerseResultCard = React.memo(({ item, index, isDark, lang, searchQuery, on
       onPress={() => onPress(item)}
     >
       <View style={styles.resultTopRow}>
-        <Text style={[styles.verseResultHeader, { flex: 1, textAlign: isRtlResult ? 'left' : 'right', color: isDark ? '#E6C96E' : '#8B0000' }]} numberOfLines={1}>
+        <Text style={[styles.verseResultHeader, { flex: 1, textAlign: isRtlResult ? 'right' : 'left', color: isDark ? '#E6C96E' : '#8B0000' }]} numberOfLines={1}>
           {lang === 'ar' ? item.bookTitleAr : item.bookId} - {item.chapterNum}:{item.verseNumber}
         </Text>
         <View style={[styles.transLabel, { backgroundColor: langColor + '18', borderColor: langColor + '40', marginLeft: 8 }]}>
@@ -432,7 +432,7 @@ const VerseResultCard = React.memo(({ item, index, isDark, lang, searchQuery, on
         {
           color: isDark ? "#E5E1D8" : "#383631",
           fontSize: item.primaryLang === 'cb' ? 20 : (isRtlResult ? 16 : 14),
-          textAlign: isRtlResult ? 'left' : 'right',
+          textAlign: isRtlResult ? 'right' : 'left',
           writingDirection: isRtlResult ? 'rtl' : 'ltr',
           lineHeight: isRtlResult ? 29 : 23,
           fontFamily: item.primaryLang === 'cb' ? "CSAvaVeni-Regular" : undefined
@@ -1961,7 +1961,7 @@ export function CopticBibleScreen() {
           <TextInput
             style={[
               styles.searchInput,
-              { color: isDark ? "#FFF" : "#333", textAlign: 'left', fontSize: 14 },
+              { color: isDark ? "#FFF" : "#333", textAlign: 'right', fontSize: 14 },
               currentKbLang === 'cb' && { fontFamily: 'CSAvaVeni-Regular', fontSize: 20 }
             ]}
             placeholder={t.bible.search_placeholder}
@@ -2220,7 +2220,7 @@ export function CopticBibleScreen() {
               <View style={styles.bibleNoticeIcon}>
                 <Feather name="book-open" size={20} color="#F1D98A" />
               </View>
-              <Text style={[styles.bibleNoticeTitle, { textAlign: isRTL ? 'left' : 'right', writingDirection: isRTL ? 'rtl' : 'ltr' }]}>
+              <Text style={[styles.bibleNoticeTitle, { textAlign: isRTL ? 'right' : 'left', writingDirection: isRTL ? 'rtl' : 'ltr' }]}>
                 {t.bible.deutero_books}
               </Text>
               <TouchableOpacity
@@ -2239,7 +2239,7 @@ export function CopticBibleScreen() {
                   {lang === 'ar' ? 'ضمن التحديثات القادمة' : lang === 'fr' ? 'Dans une prochaine mise à jour' : lang === 'de' ? 'In einem zukünftigen Update' : 'Coming in a future update'}
                 </Text>
               </View>
-              <Text style={[styles.bibleNoticeMessage, { color: isDark ? '#E8E1D4' : '#4A4030', textAlign: lang === 'ar' ? 'left' : 'right', writingDirection: lang === 'ar' ? 'rtl' : 'ltr' }]}>
+              <Text style={[styles.bibleNoticeMessage, { color: isDark ? '#E8E1D4' : '#4A4030', textAlign: lang === 'ar' ? 'right' : 'left', writingDirection: lang === 'ar' ? 'rtl' : 'ltr' }]}>
                 {lang === 'ar'
                   ? 'نص الأسفار القانونية الثانية غير متاح حاليًا في النسخة الحالية، سيتم إضافته في التحديثات القادمة للتطبيق.'
                   : lang === 'fr'
@@ -2301,7 +2301,7 @@ export function CopticBibleScreen() {
 
 const styles = StyleSheet.create({
   globalResultsSection: { paddingHorizontal: 20, paddingTop: 10 },
-  sectionTitle: { fontFamily: "Cairo_700Bold", fontSize: 16, color: "#C8A951", marginBottom: 10, textAlign: 'left' },
+  sectionTitle: { fontFamily: "Cairo_700Bold", fontSize: 16, color: "#C8A951", marginBottom: 10, textAlign: 'right' },
   scopeContainer: {
     paddingHorizontal: 20,
     paddingBottom: 15,
@@ -2375,7 +2375,7 @@ const styles = StyleSheet.create({
     color: '#FFF9E8',
     fontFamily: 'Cairo_700Bold',
     fontSize: 16,
-    textAlign: 'left',
+    textAlign: 'right',
   },
   bibleNoticeClose: {
     width: 32,
@@ -2408,7 +2408,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Cairo_600SemiBold',
     fontSize: 14,
     lineHeight: 27,
-    textAlign: 'left',
+    textAlign: 'right',
     writingDirection: 'rtl',
   },
   bibleNoticeButton: {
@@ -2640,10 +2640,10 @@ const styles = StyleSheet.create({
   copyBtnText: { fontSize: 12, fontFamily: "Cairo_700Bold" },
   verseContent: { marginTop: 5 },
   // Coptic is shaped left-to-right; keep right alignment without applying RTL bidi to combining marks.
-  copticText: { fontFamily: "ava_arsany", textAlign: 'left', writingDirection: 'ltr', lineHeight: 32 },
+  copticText: { fontFamily: "ava_arsany", textAlign: 'right', writingDirection: 'ltr', lineHeight: 32 },
   divider: { height: 1, backgroundColor: 'rgba(200,169,81,0.1)', marginVertical: 10 },
-  latinText: { fontFamily: "Inter_700Bold", textAlign: 'left', writingDirection: 'rtl', lineHeight: 22 },
-  arabicText: { fontFamily: "Cairo_700Bold", textAlign: 'right', writingDirection: 'ltr', lineHeight: 30, marginTop: 5 },
+  latinText: { fontFamily: "Inter_700Bold", textAlign: 'right', writingDirection: 'rtl', lineHeight: 22 },
+  arabicText: { fontFamily: "Cairo_700Bold", textAlign: 'left', writingDirection: 'ltr', lineHeight: 30, marginTop: 5 },
   tableHeaderRow: { flexDirection: 'row', borderWidth: 1, borderBottomWidth: 2 },
   tableHeaderVerseCell: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   tableHeaderLanguageCell: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, borderLeftWidth: 1, borderTopWidth: 3 },

@@ -3213,7 +3213,7 @@ export function LearnCopticScreen() {
                     </View>
                   ) : (
                     <TextInput
-                      style={[styles.premiumInput, { marginBottom: 20, color: isDark ? "#FFF" : "#000", borderBottomColor: isDark ? "#444" : "#673AB7", textAlign: isRTL ? "left" : "right", writingDirection: isRTL ? "rtl" : "ltr" }]}
+                      style={[styles.premiumInput, { marginBottom: 20, color: isDark ? "#FFF" : "#000", borderBottomColor: isDark ? "#444" : "#673AB7", textAlign: isRTL ? "right" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}
                       placeholder={isCodeField ? "ضع كودك هنا..." : isPasswordField ? "الرقم السري..." : (q.title.toLowerCase().includes("email") || q.title.includes("بريد") || q.title.includes("عنوان البريد الإلكتروني")) ? "example@email.com" : "اكتب إجابتك هنا..."}
                       placeholderTextColor="#999"
                       value={currentAnswers[idx]}
@@ -3245,7 +3245,7 @@ export function LearnCopticScreen() {
                       <Text style={styles.premiumQLabTxt}>اختياري</Text>
                     </View>
                   </View>
-                  <Text style={{ fontFamily: "Cairo_700Bold", fontSize: 17, color: isDark ? "#FFF" : "#333", textAlign: "left", marginBottom: 15 }}>
+                  <Text style={{ fontFamily: "Cairo_700Bold", fontSize: 17, color: isDark ? "#FFF" : "#333", textAlign: "right", marginBottom: 15 }}>
                     أضف صورتك الشخصية لو حابب تظهر في الشهادة (اختياري)
                   </Text>
 
@@ -4096,7 +4096,7 @@ export function LearnCopticScreen() {
                   : userAnswer.trim() === correctValue);
                 return (
                   <View key={idx} style={[styles.premiumCardInline, { backgroundColor: isDark ? "#1E1E1E" : "#FFF", borderLeftWidth: 4, borderLeftColor: !correctValue ? "#999" : isCorrect ? "#4CAF50" : "#F44336" }]}>
-                    <Text style={{ fontFamily: "Cairo_700Bold", fontSize: 16, color: isDark ? "#FFF" : "#333", textAlign: isRTL ? "left" : "right", marginBottom: 12 }}>{q.title}</Text>
+                    <Text style={{ fontFamily: "Cairo_700Bold", fontSize: 16, color: isDark ? "#FFF" : "#333", textAlign: isRTL ? "right" : "left", marginBottom: 12 }}>{q.title}</Text>
                     {(q.type === "CHOICE" || q.type === "CHECKBOX") ? (
                       <View style={{ gap: 8 }}>
                         {q.choices?.map((choice: string, cIdx: number) => {
@@ -4120,15 +4120,15 @@ export function LearnCopticScreen() {
                                 {isThisCorrect && <Feather name="check" size={14} color="#FFF" />}
                                 {isThisUserAnswer && !isThisCorrect && <Feather name="x" size={14} color="#FFF" />}
                               </View>
-                              <Text style={{ flex: 1, fontFamily: "Cairo_700Bold", fontSize: 14, color: isThisCorrect ? "#4CAF50" : (isThisUserAnswer && !isThisCorrect) ? "#F44336" : (isDark ? "#CCC" : "#555"), textAlign: isRTL ? "left" : "right" }}>{choice}</Text>
+                              <Text style={{ flex: 1, fontFamily: "Cairo_700Bold", fontSize: 14, color: isThisCorrect ? "#4CAF50" : (isThisUserAnswer && !isThisCorrect) ? "#F44336" : (isDark ? "#CCC" : "#555"), textAlign: isRTL ? "right" : "left" }}>{choice}</Text>
                             </View>
                           );
                         })}
                       </View>
                     ) : (
                       <View style={{ gap: 8 }}>
-                        {userAnswer ? <Text style={{ fontFamily: "Cairo_700Bold", fontSize: 14, color: isCorrect ? "#4CAF50" : "#F44336", textAlign: isRTL ? "left" : "right" }}>إجابتك: {userAnswer}</Text> : null}
-                        {correctValue ? <Text style={{ fontFamily: "Cairo_700Bold", fontSize: 14, color: "#4CAF50", textAlign: isRTL ? "left" : "right" }}>الإجابة الصحيحة: {correctValue}</Text> : null}
+                        {userAnswer ? <Text style={{ fontFamily: "Cairo_700Bold", fontSize: 14, color: isCorrect ? "#4CAF50" : "#F44336", textAlign: isRTL ? "right" : "left" }}>إجابتك: {userAnswer}</Text> : null}
+                        {correctValue ? <Text style={{ fontFamily: "Cairo_700Bold", fontSize: 14, color: "#4CAF50", textAlign: isRTL ? "right" : "left" }}>الإجابة الصحيحة: {correctValue}</Text> : null}
                       </View>
                     )}
                   </View>
@@ -4152,7 +4152,7 @@ export function LearnCopticScreen() {
 
             {generatedCode ? (
               <View style={{ alignItems: "center", width: "100%" }}>
-                <Text style={[styles.resultDesc, { color: isDark ? "#AAA" : "#666", textAlign: isRTL ? "left" : "right" }]}>
+                <Text style={[styles.resultDesc, { color: isDark ? "#AAA" : "#666", textAlign: isRTL ? "right" : "left" }]}>
                   يرجى الاحتفاظ بهذا الرقم أو تصوير الشاشة، فهو مطلوب في جميع امتحانات الدروس.
                 </Text>
                 <View style={[styles.scoreContainer, styles.codeModalValueCard, { backgroundColor: isDark ? "rgba(76,175,80,0.10)" : "#F2FAF3", borderColor: isDark ? "rgba(76,175,80,0.28)" : "#D8EEDB", width: "100%", paddingVertical: 20 }]}>
@@ -4176,18 +4176,18 @@ export function LearnCopticScreen() {
               </View>
             ) : (
               <View style={{ width: "100%" }}>
-                <Text style={[styles.codeModalLabel, { color: isDark ? "#FFF" : "#222", textAlign: isRTL ? "right" : "right", writingDirection: isRTL ? "rtl" : "ltr" }]}>الاسم ثلاثي</Text>
+                <Text style={[styles.codeModalLabel, { color: isDark ? "#FFF" : "#222", textAlign: isRTL ? "left" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}>الاسم ثلاثي</Text>
                 <TextInput
-                  style={[styles.premiumInput, styles.codeModalInput, { marginBottom: 20, color: isDark ? "#FFF" : "#000", backgroundColor: isDark ? "#272522" : "#FAF8F4", borderColor: isDark ? "#51452C" : "#E5DAC0", textAlign: isRTL ? "left" : "right", writingDirection: isRTL ? "rtl" : "ltr" }]}
+                  style={[styles.premiumInput, styles.codeModalInput, { marginBottom: 20, color: isDark ? "#FFF" : "#000", backgroundColor: isDark ? "#272522" : "#FAF8F4", borderColor: isDark ? "#51452C" : "#E5DAC0", textAlign: isRTL ? "right" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}
                   placeholder="اكتب اسمك الثلاثي هنا..."
                   placeholderTextColor="#999"
                   value={studentName}
                   onChangeText={setStudentName}
                 />
 
-                <Text style={[styles.codeModalLabel, { color: isDark ? "#FFF" : "#222", textAlign: isRTL ? "right" : "right", writingDirection: isRTL ? "rtl" : "ltr" }]}>رقم الموبايل</Text>
+                <Text style={[styles.codeModalLabel, { color: isDark ? "#FFF" : "#222", textAlign: isRTL ? "left" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}>رقم الموبايل</Text>
                 <TextInput
-                  style={[styles.premiumInput, styles.codeModalInput, { marginBottom: 26, color: isDark ? "#FFF" : "#000", backgroundColor: isDark ? "#272522" : "#FAF8F4", borderColor: isDark ? "#51452C" : "#E5DAC0", textAlign: isRTL ? "left" : "right", writingDirection: isRTL ? "rtl" : "ltr" }]}
+                  style={[styles.premiumInput, styles.codeModalInput, { marginBottom: 26, color: isDark ? "#FFF" : "#000", backgroundColor: isDark ? "#272522" : "#FAF8F4", borderColor: isDark ? "#51452C" : "#E5DAC0", textAlign: isRTL ? "right" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}
                   placeholder="أدخل رقم الموبايل..."
                   placeholderTextColor="#999"
                   keyboardType="numeric"
@@ -4313,14 +4313,14 @@ export function LearnCopticScreen() {
                   color={systemAlert?.type === "success" ? "#4CAF50" : (systemAlert?.type === "error" ? "#F44336" : (systemAlert?.type === "warning" ? "#FF9800" : "#2196F3"))}
                 />
               </View>
-              <Text style={[styles.resultTitle, { color: systemAlert?.type === "success" ? "#4CAF50" : (systemAlert?.type === "error" ? "#F44336" : (systemAlert?.type === "warning" ? "#FF9800" : (isDark ? "#FFF" : "#222"))), textAlign: isRTL ? "left" : "right" }]}>
+              <Text style={[styles.resultTitle, { color: systemAlert?.type === "success" ? "#4CAF50" : (systemAlert?.type === "error" ? "#F44336" : (systemAlert?.type === "warning" ? "#FF9800" : (isDark ? "#FFF" : "#222"))), textAlign: isRTL ? "right" : "left" }]}>
                 {systemAlert?.title}
               </Text>
               <Text style={[
                 styles.resultDesc,
                 {
                   color: isDark ? "#AAA" : "#666",
-                  textAlign: systemAlert?.forceLTR ? "right" : (systemAlert?.type === 'warning' ? "right" : (isRTL ? "left" : "right")),
+                  textAlign: systemAlert?.forceLTR ? "left" : (systemAlert?.type === 'warning' ? "left" : (isRTL ? "right" : "left")),
                   writingDirection: systemAlert?.forceLTR ? "ltr" : (systemAlert?.type === 'warning' ? "ltr" : "auto")
                 }
               ]}>
@@ -4405,7 +4405,7 @@ export function LearnCopticScreen() {
       <Modal visible={!!lessonGlossary} animationType="slide" onRequestClose={closeLessonGlossary}>
         <View style={[styles.learningModalBg, { backgroundColor: isDark ? "#121212" : "#F8F8F8", paddingBottom: insets.bottom }]}>
           <View style={styles.learningModalHeader}>
-            <Text style={[styles.learningModalTitle, { color: isDark ? "#E5C76A" : "#8B0000", textAlign: "left", marginRight: 0 }]} numberOfLines={1}>
+            <Text style={[styles.learningModalTitle, { color: isDark ? "#E5C76A" : "#8B0000", textAlign: "right", marginRight: 0 }]} numberOfLines={1}>
               قاموس كلمات الدرس {LESSON_ORDINAL_ARABIC[lessonGlossary?.lessonNumber ?? 1]}
             </Text>
             <TouchableOpacity style={styles.learningModalClose} onPress={closeLessonGlossary} accessibilityLabel="إغلاق قاموس الدرس">
@@ -4748,9 +4748,9 @@ export function LearnCopticScreen() {
 
 
               <View style={{ width: "100%" }}>
-                <Text style={{ fontFamily: "Cairo_700Bold", color: isDark ? "#FFF" : "#222", marginBottom: 5, textAlign: isRTL ? "right" : "right", writingDirection: isRTL ? "rtl" : "ltr", width: "100%" }}>أدخل الرقم الكودي</Text>
+                <Text style={{ fontFamily: "Cairo_700Bold", color: isDark ? "#FFF" : "#222", marginBottom: 5, textAlign: isRTL ? "left" : "left", writingDirection: isRTL ? "rtl" : "ltr", width: "100%" }}>أدخل الرقم الكودي</Text>
                 <TextInput
-                  style={[styles.premiumInput, { marginBottom: 20, color: isDark ? "#FFF" : "#000", borderBottomColor: isDark ? "#444" : "#C8A951", textAlign: isRTL ? "left" : "right", writingDirection: isRTL ? "rtl" : "ltr" }]}
+                  style={[styles.premiumInput, { marginBottom: 20, color: isDark ? "#FFF" : "#000", borderBottomColor: isDark ? "#444" : "#C8A951", textAlign: isRTL ? "right" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}
                   placeholder="رقمك الكودي هنا..."
                   placeholderTextColor="#999"
                   keyboardType="numeric"
@@ -5038,10 +5038,10 @@ export function LearnCopticScreen() {
                   borderRightWidth: 6,
                   borderRightColor: isCorrect ? '#4CAF50' : '#F44336'
                 }}>
-                  <Text style={{ fontSize: 16, fontFamily: 'Cairo_700Bold', color: '#FFF', textAlign: 'left', marginBottom: 12 }}>{q.title}</Text>
+                  <Text style={{ fontSize: 16, fontFamily: 'Cairo_700Bold', color: '#FFF', textAlign: 'right', marginBottom: 12 }}>{q.title}</Text>
                   <View style={{ gap: 6 }}>
-                    <Text style={{ fontSize: 14, fontFamily: 'Cairo_700Bold', color: isCorrect ? '#4CAF50' : '#F44336', textAlign: 'left' }}>إجابتك: {userAnswer || "لم يتم الإجابة"}</Text>
-                    <Text style={{ fontSize: 14, fontFamily: 'Cairo_700Bold', color: '#C8A951', textAlign: 'left' }}>الإجابة الصحيحة: {correctValue}</Text>
+                    <Text style={{ fontSize: 14, fontFamily: 'Cairo_700Bold', color: isCorrect ? '#4CAF50' : '#F44336', textAlign: 'right' }}>إجابتك: {userAnswer || "لم يتم الإجابة"}</Text>
+                    <Text style={{ fontSize: 14, fontFamily: 'Cairo_700Bold', color: '#C8A951', textAlign: 'right' }}>الإجابة الصحيحة: {correctValue}</Text>
                   </View>
                 </View>
               );
@@ -5187,7 +5187,7 @@ const styles = StyleSheet.create({
   submitBtnInline: { marginTop: 20, marginBottom: 50, borderRadius: 15, overflow: "hidden" },
   submitGradInline: { paddingVertical: 18, alignItems: "center" },
   submitTextInline: { color: "#FFF", fontSize: 18, fontFamily: "Cairo_700Bold" },
-  liveNameTxt: { fontSize: 16, color: "#C8A951", fontFamily: "Cairo_700Bold", textAlign: "left" },
+  liveNameTxt: { fontSize: 16, color: "#C8A951", fontFamily: "Cairo_700Bold", textAlign: "right" },
 
   welcomeBadge: {
     flexDirection: "row",
@@ -5220,7 +5220,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "rgba(0,0,0,0.05)"
   },
-  learningModalTitle: { fontSize: 18, fontFamily: "Cairo_700Bold", flex: 1, textAlign: "left", marginRight: 15 },
+  learningModalTitle: { fontSize: 18, fontFamily: "Cairo_700Bold", flex: 1, textAlign: "right", marginRight: 15 },
   learningModalClose: { padding: 5 },
   mediaContainer: {
     flex: 1,
@@ -5302,13 +5302,13 @@ const styles = StyleSheet.create({
     color: "#C8A951",
     fontFamily: "Cairo_700Bold",
     fontSize: 14,
-    textAlign: "left",
+    textAlign: "right",
   },
   downloadLessonTxt: {
     color: "#FFF",
     fontFamily: "Cairo_400Regular",
     fontSize: 12,
-    textAlign: "left",
+    textAlign: "right",
     marginTop: 2,
   },
   downloadPercentTxt: {

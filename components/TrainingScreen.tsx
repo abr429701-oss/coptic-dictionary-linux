@@ -601,7 +601,7 @@ export function TrainingScreen({
                   <View style={styles.historySection}>
                     <View style={styles.historySectionHeader}>
                       <Feather name="bar-chart-2" size={18} color="#C8A951" />
-                      <Text style={[styles.historyTitle, { color: textColor }]}>{t.training.historyTitle}</Text>
+                      <Text style={[styles.historyTitle, { color: textColor, textAlign: isRTL ? 'right' : 'left' }]}>{t.training.historyTitle}</Text>
                     </View>
                     {history.map((session, index) => (
                       <View key={session.id} style={[styles.historyCard, { backgroundColor: cardBg }]}>

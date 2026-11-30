@@ -9,6 +9,7 @@ import {
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useWebSafeArea } from "./webSafeArea";
 import { useLang } from "@/contexts/LanguageContext";
 import { CopticDateBar } from "@/components/CopticDateBar";
 
@@ -26,7 +27,8 @@ interface HeaderProps {
 export function Header({ onMenuPress, onSyncPress, isOfflineReady, isAbout = false, compact = false, showDateBar = true, title, subTitle }: HeaderProps) {
   const insets = useSafeAreaInsets();
   const { t } = useLang();
-  const topPad = Platform.OS === "web" ? 16 : insets.top;
+  const webSafe = useWebSafeArea();
+  const topPad = Platform.OS === "web" ? Math.max(16, webSafe.top) : insets.top;
   return (
     <LinearGradient
       colors={["#5A0710", "#850A18", "#3E0710"]}

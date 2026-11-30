@@ -270,7 +270,7 @@ export function SyncSheet({
           >
           <View style={[styles.infoBox, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Feather name="info" size={18} color="#C8A951" />
-            <Text style={[styles.infoText, { color: colors.textSecondary, writingDirection: lang === "ar" ? "rtl" : "ltr", textAlign: lang === "ar" ? "left" : "right" }]}>
+            <Text style={[styles.infoText, { color: colors.textSecondary, writingDirection: lang === "ar" ? "rtl" : "ltr", textAlign: lang === "ar" ? "right" : "left" }]}>
               {t.download.welcome}
             </Text>
           </View>
@@ -278,10 +278,10 @@ export function SyncSheet({
           <View style={[styles.syncCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Feather name="clock" size={18} color="#C8A951" />
             <View style={{ flex: 1 }}>
-              <Text style={[styles.syncCardTitle, { color: colors.text, writingDirection: lang === "ar" ? "rtl" : "ltr", textAlign: lang === "ar" ? "left" : "right" }]}>
+              <Text style={[styles.syncCardTitle, { color: colors.text, writingDirection: lang === "ar" ? "rtl" : "ltr", textAlign: lang === "ar" ? "right" : "left" }]}>
                 {lastSyncText}
               </Text>
-              <Text style={[styles.syncCardSub, { color: colors.textSecondary, writingDirection: lang === "ar" ? "rtl" : "ltr", textAlign: lang === "ar" ? "left" : "right" }]}>
+              <Text style={[styles.syncCardSub, { color: colors.textSecondary, writingDirection: lang === "ar" ? "rtl" : "ltr", textAlign: lang === "ar" ? "right" : "left" }]}>
                 {t.sync.lastUpdate}
               </Text>
             </View>

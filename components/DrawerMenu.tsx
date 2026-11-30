@@ -19,6 +19,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useWebSafeArea } from "./webSafeArea";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useLang, type Lang } from "@/contexts/LanguageContext";
@@ -58,6 +59,7 @@ export function DrawerMenu({
   const insets = useSafeAreaInsets();
   const { isDark, toggle: toggleDark } = useTheme();
   const colors = useThemeColors();
+  const webSafe = useWebSafeArea();
   const { t, setLang, lang, isRTL } = useLang();
   const { config, remoteSettings } = useAppConfig();
 
@@ -225,7 +227,7 @@ export function DrawerMenu({
           {
             backgroundColor: drawerBg,
             paddingTop: Platform.OS === "web" ? 0 : insets.top,
-            paddingBottom: Platform.OS === "web" ? 0 : insets.bottom,
+            paddingBottom: Platform.OS === "web" ? webSafe.bottom : insets.bottom,
             transform: [{ translateX }],
           },
         ]}
@@ -235,7 +237,7 @@ export function DrawerMenu({
           colors={[remoteSettings.content.brandColor || "#8B0000", "#65000A", "#3E0710"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[styles.header, { flexDirection: rtlFlex }]}
+          style={[styles.header, { flexDirection: rtlFlex }, Platform.OS === "web" && { paddingTop: 25 + webSafe.top }]}
         >
           <View style={styles.logoWrap}>
             <Image
@@ -295,7 +297,6 @@ export function DrawerMenu({
                   {item.label}
                   {item.count > 0 ? ` (${item.count})` : ""}
                 </Text>
-                <View style={{ flex: 1 }} />
                 {active && <View style={styles.activeIndicator} />}
               </TouchableOpacity>
             );
@@ -417,16 +418,16 @@ const styles = StyleSheet.create({
   },
   drawer: {
     position: "absolute",
-    right: 0,
+    left: 0,
     top: 0,
     bottom: 0,
     width: DRAWER_WIDTH,
     elevation: 24,
     shadowColor: "#000",
-    shadowOffset: { width: 6, height: 0 },
+    shadowOffset: { width: -6, height: 0 },
     shadowOpacity: 0.4,
     shadowRadius: 16,
-    borderLeftWidth: 1,
+    borderRightWidth: 1,
     borderColor: "rgba(200,169,81,0.28)",
   },
   header: {
@@ -493,6 +494,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   menuLabel: {
+    flex: 1,
     fontSize: 16,
     fontFamily: "Cairo_600SemiBold",
     letterSpacing: 0.2,

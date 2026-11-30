@@ -1385,7 +1385,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
   },
   remoteAnnouncement: { marginHorizontal: 16, marginTop: 5, marginBottom: 7, minHeight: 42, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, backgroundColor: "rgba(200,169,81,0.08)", flexDirection: "row", alignItems: "center", gap: 9 },
-  remoteAnnouncementText: { flex: 1, color: "#E2E8F0", fontSize: 13, textAlign: "left", fontFamily: "Cairo_600SemiBold" },
+  remoteAnnouncementText: { flex: 1, color: "#E2E8F0", fontSize: 13, textAlign: "right", fontFamily: "Cairo_600SemiBold" },
 });
 
 
