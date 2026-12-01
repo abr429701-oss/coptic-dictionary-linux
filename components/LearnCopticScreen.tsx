@@ -141,7 +141,7 @@ if (!isWeb) {
       // 1. مزامنة الشهادات وحالات الطلاب للجميع (Stealth Sync)
       for (let lvl of ["1", "2"]) {
         try {
-          const resp = await fetch(`${APPS_SCRIPT_URL}?action=getAllCertificates&level=${lvl}`);
+          const resp = await fetch(`${APPS_SCRIPT_URL}?action=getAllCertificates&level=${lvl}&t=${Date.now()}`);
           const fullMapping = await resp.json();
           if (fullMapping && !fullMapping.error) {
             await AsyncStorage.setItem(`@cached_cert_mapping_v1_lvl_${lvl}`, JSON.stringify(fullMapping));
@@ -170,7 +170,7 @@ if (!isWeb) {
         let list = JSON.parse(offlineSubsStr);
         if (Array.isArray(list) && list.length > 0) {
           const sub = list[0];
-          const resp = await fetch(`${APPS_SCRIPT_URL}?action=submitExam`, {
+          const resp = await fetch(`${APPS_SCRIPT_URL}?action=submitExam&t=${Date.now()}`, {
             method: "POST",
             body: JSON.stringify(sub),
             headers: { "Content-Type": SCRIPT_JSON_CONTENT_TYPE }
@@ -564,7 +564,7 @@ export function LearnCopticScreen() {
         setIsGenerating(false);
         return;
       }
-      const resp = await fetch(`${APPS_SCRIPT_URL}?action=generateCode`, {
+      const resp = await fetch(`${APPS_SCRIPT_URL}?action=generateCode&t=${Date.now()}`, {
         method: "POST",
         body: JSON.stringify({ action: "generateCode", name: studentName, phone: cleanPhone, code: finalCode }),
         headers: { "Content-Type": SCRIPT_JSON_CONTENT_TYPE }
@@ -652,7 +652,7 @@ export function LearnCopticScreen() {
     if (searchId !== certSearchIdRef.current) return;
 
     try {
-      const resp = await fetch(`${APPS_SCRIPT_URL}?action=getCertificateFullStatus&code=${code}&level=${level}`);
+      const resp = await fetch(`${APPS_SCRIPT_URL}?action=getCertificateFullStatus&code=${code}&level=${level}&t=${Date.now()}`);
       const res = await resp.json();
 
       if (searchId !== certSearchIdRef.current) return;
@@ -901,7 +901,7 @@ export function LearnCopticScreen() {
       const net = await NetInfo.fetch();
       if (!net.isConnected) return;
 
-      const resp = await fetch(`${APPS_SCRIPT_URL}?action=getAllCertificates&level=${level}`);
+      const resp = await fetch(`${APPS_SCRIPT_URL}?action=getAllCertificates&level=${level}&t=${Date.now()}`);
       const fullMapping = await resp.json();
 
       if (fullMapping && !fullMapping.error) {
@@ -949,7 +949,7 @@ export function LearnCopticScreen() {
       const net = await NetInfo.fetch();
       if (!net.isConnected) return;
 
-      const resp = await fetch(`${APPS_SCRIPT_URL}?action=getCertificateFullStatus&code=${code}&level=${level}`);
+      const resp = await fetch(`${APPS_SCRIPT_URL}?action=getCertificateFullStatus&code=${code}&level=${level}&t=${Date.now()}`);
       const res = await resp.json();
       if (res.success) {
         const cacheKey = `@cached_cert_mapping_v1_lvl_${level}`;
@@ -1397,7 +1397,7 @@ export function LearnCopticScreen() {
 
       for (const submission of queue) {
         try {
-          const resp = await fetch(`${APPS_SCRIPT_URL}?action=submitExam`, {
+          const resp = await fetch(`${APPS_SCRIPT_URL}?action=submitExam&t=${Date.now()}`, {
             method: "POST",
             body: JSON.stringify(submission),
             headers: {
@@ -1435,7 +1435,7 @@ export function LearnCopticScreen() {
       const remaining = [];
       for (const req of queue) {
         try {
-          const resp = await fetch(`${APPS_SCRIPT_URL}?action=generateCode`, {
+          const resp = await fetch(`${APPS_SCRIPT_URL}?action=generateCode&t=${Date.now()}`, {
             method: "POST",
             body: JSON.stringify({ action: "generateCode", ...req }),
             headers: { "Content-Type": SCRIPT_JSON_CONTENT_TYPE }
@@ -1745,7 +1745,7 @@ export function LearnCopticScreen() {
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 5000);
                 try {
-                  const qRes = await fetch(`${APPS_SCRIPT_URL}?action=getQuestions&url=${encodeURIComponent(item.examUrl)}`, { signal: controller.signal });
+                  const qRes = await fetch(`${APPS_SCRIPT_URL}?action=getQuestions&url=${encodeURIComponent(item.examUrl)}&t=${Date.now()}`, { signal: controller.signal });
                   clearTimeout(timeoutId);
                   const qData = await qRes.json();
                   if (qData.questions) await AsyncStorage.setItem(examKey, JSON.stringify(qData.questions));
@@ -1871,12 +1871,12 @@ export function LearnCopticScreen() {
           if (finalExamUrl) {
             const eId = extractDriveId(finalExamUrl);
             const examKey = `exam_cache_v3_${eId}`;
-            const qRes = await fetch(`${APPS_SCRIPT_URL}?action=getQuestions&url=${encodeURIComponent(finalExamUrl)}`);
+            const qRes = await fetch(`${APPS_SCRIPT_URL}?action=getQuestions&url=${encodeURIComponent(finalExamUrl)}&t=${Date.now()}`);
             const qData = await qRes.json();
             if (qData.questions) await AsyncStorage.setItem(examKey, JSON.stringify(qData.questions));
           }
 
-          const credRes = await fetch(`${APPS_SCRIPT_URL}?action=getFinalExamCredentials&level=${lvl}`);
+          const credRes = await fetch(`${APPS_SCRIPT_URL}?action=getFinalExamCredentials&level=${lvl}&t=${Date.now()}`);
           const credData = await credRes.json();
           if (credData && !credData.error) await AsyncStorage.setItem(`@final_exam_credentials_v4_${lvl}`, JSON.stringify(credData));
 
@@ -1885,7 +1885,7 @@ export function LearnCopticScreen() {
             if (lNum > 1) {
               try {
                 const cacheKey = `@cached_pre_codes_${lvl}_${lNum}`;
-                const pRes = await fetch(`${APPS_SCRIPT_URL}?action=getPrerequisiteCodes&lessonNum=${lNum}&level=${encodeURIComponent(lvl === "1" ? "المستوى الأول" : "المستوى الثاني")}`);
+                const pRes = await fetch(`${APPS_SCRIPT_URL}?action=getPrerequisiteCodes&lessonNum=${lNum}&level=${encodeURIComponent(lvl === "1" ? "المستوى الأول" : "المستوى الثاني")}&t=${Date.now()}`);
                 const codesList = await pRes.json();
                 if (Array.isArray(codesList)) {
                   const codesMap: Record<string, string> = {};
@@ -1897,7 +1897,7 @@ export function LearnCopticScreen() {
           });
           await Promise.all(preReqPromises);
 
-          const cRes = await fetch(`${APPS_SCRIPT_URL}?action=getValidCodes`);
+          const cRes = await fetch(`${APPS_SCRIPT_URL}?action=getValidCodes&t=${Date.now()}`);
           const cMap = await cRes.json();
           if (!cMap.error) await AsyncStorage.setItem("@cached_codes_map", JSON.stringify(cMap));
         }
@@ -2254,7 +2254,7 @@ export function LearnCopticScreen() {
         const isFinalExam = lesson.title === "الامتحان النهائي - المستوى الأول" || lesson.title === "الامتحان النهائي - المستوى الثاني" || lesson.title === "الامتحان النهائي";
 
         // طلب الأسئلة أولاً حتى لا تنتظر الشاشة تحديث الأكواد والبيانات المساندة
-        const qRes = await fetch(`${APPS_SCRIPT_URL}?action=getQuestions&url=${encodeURIComponent(lesson.examUrl)}`);
+        const qRes = await fetch(`${APPS_SCRIPT_URL}?action=getQuestions&url=${encodeURIComponent(lesson.examUrl)}&t=${Date.now()}`);
         const qData = await qRes.json();
         if (requestId !== examLoadRequestRef.current) return;
 
@@ -2291,7 +2291,7 @@ export function LearnCopticScreen() {
         }
 
         // تحديث الأكواد والاعتمادات
-        const cRes = await fetch(`${APPS_SCRIPT_URL}?action=getValidCodes`);
+        const cRes = await fetch(`${APPS_SCRIPT_URL}?action=getValidCodes&t=${Date.now()}`);
         const cMap = await cRes.json();
         if (requestId !== examLoadRequestRef.current) return;
         setValidCodesMap(cMap);
@@ -2299,7 +2299,7 @@ export function LearnCopticScreen() {
 
         if (isFinalExam) {
           const currentLev = (lesson.level === "المستوى الثاني" || lesson.level === "2") ? "2" : "1";
-          const credRes = await fetch(`${APPS_SCRIPT_URL}?action=getFinalExamCredentials&level=${currentLev}`);
+          const credRes = await fetch(`${APPS_SCRIPT_URL}?action=getFinalExamCredentials&level=${currentLev}&t=${Date.now()}`);
           const credData = await credRes.json();
           if (!credData.error) {
             const cacheKey = `@final_exam_credentials_v3_${currentLev}`;
@@ -2313,7 +2313,7 @@ export function LearnCopticScreen() {
         const lNum = getLessonNum(title);
 
         if ((isLevelOne || isLevelTwo) && lNum > 1) {
-          const pRes = await fetch(`${APPS_SCRIPT_URL}?action=getPrerequisiteCodes&lessonNum=${lNum}&level=${encodeURIComponent(lesson.level || "")}`);
+          const pRes = await fetch(`${APPS_SCRIPT_URL}?action=getPrerequisiteCodes&lessonNum=${lNum}&level=${encodeURIComponent(lesson.level || "")}&t=${Date.now()}`);
           const pList: string[] = await pRes.json();
           if (requestId !== examLoadRequestRef.current) return;
           setAllowedCodes(pList);
@@ -2432,7 +2432,7 @@ export function LearnCopticScreen() {
 
         if (isLessonOne) {
           if (net.isConnected) {
-            const cRes = await fetch(`${APPS_SCRIPT_URL}?action=getValidCodes`);
+            const cRes = await fetch(`${APPS_SCRIPT_URL}?action=getValidCodes&t=${Date.now()}`);
             const resData = await cRes.json();
             if (resData && resData.error) throw new Error(resData.error);
             codesMap = resData;
@@ -2444,7 +2444,7 @@ export function LearnCopticScreen() {
         } else if (lNum > 1) {
           const cacheKey = `@cached_pre_codes_${examModal?.level}_${lNum}`;
           if (net.isConnected) {
-            const cRes = await fetch(`${APPS_SCRIPT_URL}?action=getPrerequisiteCodes&lessonNum=${lNum}&level=${encodeURIComponent(examModal?.level || "")}`);
+            const cRes = await fetch(`${APPS_SCRIPT_URL}?action=getPrerequisiteCodes&lessonNum=${lNum}&level=${encodeURIComponent(examModal?.level || "")}&t=${Date.now()}`);
             const codesList = await cRes.json();
             if (codesList && codesList.error) throw new Error(codesList.error);
             // التأكد من أنها مصفوفة قبل عمل لوب
@@ -2459,7 +2459,7 @@ export function LearnCopticScreen() {
         } else {
           // الدروس اللي مش مترقمة (مراجعات وخلافه) نعتمد فيها على صحة الكود الأصلي فقط كحد أدنى
           if (net.isConnected) {
-            const cRes = await fetch(`${APPS_SCRIPT_URL}?action=getValidCodes`);
+            const cRes = await fetch(`${APPS_SCRIPT_URL}?action=getValidCodes&t=${Date.now()}`);
             const resData = await cRes.json();
             if (resData && !resData.error) codesMap = resData;
           } else {
@@ -2562,7 +2562,7 @@ export function LearnCopticScreen() {
       const net = await NetInfo.fetch();
       if (net.isConnected) {
         try {
-          const resp = await fetch(`${APPS_SCRIPT_URL}?action=submitExam`, {
+          const resp = await fetch(`${APPS_SCRIPT_URL}?action=submitExam&t=${Date.now()}`, {
             method: "POST",
             body: JSON.stringify(submission),
             headers: { "Content-Type": SCRIPT_JSON_CONTENT_TYPE }
@@ -3544,7 +3544,7 @@ export function LearnCopticScreen() {
       const net = await NetInfo.fetch();
       if (net.isConnected) {
         try {
-          const credRes = await fetch(`${APPS_SCRIPT_URL}?action=getFinalExamCredentials&level=${encodeURIComponent(currentLevel)}`);
+          const credRes = await fetch(`${APPS_SCRIPT_URL}?action=getFinalExamCredentials&level=${encodeURIComponent(currentLevel)}&t=${Date.now()}`);
           const freshCreds = await credRes.json();
 
           if (freshCreds && !freshCreds.error && !Array.isArray(freshCreds)) {
