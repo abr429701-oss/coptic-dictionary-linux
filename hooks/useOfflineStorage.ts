@@ -110,6 +110,48 @@ export async function loadAudioIndex(): Promise<Set<string>> {
   }
 }
 
+/**
+ * Rebuild the "already downloaded" set from what is physically on the device, merged with the
+ * stored index. Survives app updates, cache-name changes and a lost/outdated index, so a
+ * partly finished download (e.g. 50%) resumes instead of restarting from zero.
+ */
+export async function reconcileAudioIndex(): Promise<Set<string>> {
+  const index = await loadAudioIndex();
+  const before = index.size;
+  try {
+    if (Platform.OS === "web") {
+      if (typeof window !== "undefined" && "caches" in window) {
+        const names = (await caches.keys()).filter((n) => n.startsWith("coptic-audio"));
+        const current = await caches.open(AUDIO_CACHE_NAME);
+        for (const name of names) {
+          const cache = name === AUDIO_CACHE_NAME ? current : await caches.open(name);
+          const requests = await cache.keys();
+          for (const req of requests) {
+            const last = decodeURIComponent(new URL(req.url).pathname.split("/").pop() || "");
+            if (!last.startsWith("audio-")) continue;
+            const id = last.slice("audio-".length);
+            if (!id) continue;
+            index.add(id);
+            if (name !== AUDIO_CACHE_NAME && !(await current.match(`audio-${id}`))) {
+              const hit = await cache.match(req);
+              if (hit) await current.put(`audio-${id}`, hit.clone());
+            }
+          }
+        }
+      }
+    } else {
+      const names = await FileSystem.readDirectoryAsync(AUDIO_DIR).catch(() => [] as string[]);
+      for (const name of names) {
+        if (name.endsWith(".mp3") && !name.includes(".archive-tmp")) index.add(name.slice(0, -4));
+      }
+    }
+  } catch {
+    // reconciliation is best effort; the stored index still works
+  }
+  if (index.size !== before) await saveAudioIndex(index).catch(() => undefined);
+  return index;
+}
+
 export async function saveAudioIndex(index: Set<string>): Promise<void> {
   await AsyncStorage.setItem(KEYS.AUDIO_INDEX, JSON.stringify([...index]));
 }
@@ -344,17 +386,30 @@ export async function downloadAndSaveAudio(
 
 async function _saveAudioWeb(entryId: string, url: string): Promise<boolean> {
   if (!("caches" in window)) return false;
-  try {
-    const response = await fetch(url, { redirect: "follow" });
-    if (!response.ok) return false;
-    const ct = response.headers.get("content-type") || "";
-    if (ct.includes("text/html")) return false;
-    const cache = await caches.open(AUDIO_CACHE_NAME);
-    await cache.put(`audio-${entryId}`, response.clone());
-    return true;
-  } catch {
-    return false;
+  // Every attempt has a hard timeout: a hung request on iOS WebKit used to occupy a
+  // download worker forever, so the whole queue slowly stalled (e.g. at 41%).
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = setTimeout(() => controller?.abort(), 20_000);
+    try {
+      const response = await fetch(url, { redirect: "follow", signal: controller?.signal });
+      if (response.ok) {
+        const ct = response.headers.get("content-type") || "";
+        if (ct.includes("text/html")) { clearTimeout(timer); return false; }
+        const blob = await response.blob();
+        const cache = await caches.open(AUDIO_CACHE_NAME);
+        await cache.put(`audio-${entryId}`, new Response(blob, { headers: { "content-type": ct || "audio/mpeg" } }));
+        clearTimeout(timer);
+        return true;
+      }
+      if (response.status === 404) { clearTimeout(timer); return false; }
+    } catch {
+      // timeout / network blip: retry below
+    }
+    clearTimeout(timer);
+    await new Promise<void>((r) => setTimeout(r, 800 * (attempt + 1) * (attempt + 1)));
   }
+  return false;
 }
 
 async function _saveAudioNative(entryId: string, audioUrl: string): Promise<boolean> {

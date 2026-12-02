@@ -15,6 +15,7 @@ import {
   loadEntries,
   saveEntries,
   loadAudioIndex,
+  reconcileAudioIndex,
   saveAudioIndex,
   markSetupDone,
   getLastSync,
@@ -414,7 +415,7 @@ export function useOfflineDictionary(): OfflineDictionary {
       const [localEntries, lastSyncDate, localAudioIndex, pendingIds, wasPaused, hasArchiveProgress] = await Promise.all([
         loadEntries(),
         getLastSync(),
-        loadAudioIndex(),
+        reconcileAudioIndex(),
         loadPendingQueue(),
         getAudioDownloadPaused(),
         hasAudioArchiveToResume(),
@@ -562,7 +563,7 @@ export function useOfflineDictionary(): OfflineDictionary {
       const allAudio = uniqueAudioEntries(entriesRef.current);
       const allAudioIds = new Set(allAudio.map(audioIdFor));
       let currentIndex = new Set(
-        [...await loadAudioIndex()].filter((id) => allAudioIds.has(id))
+        [...await reconcileAudioIndex()].filter((id) => allAudioIds.has(id))
       );
       await saveAudioIndex(currentIndex);
       const missing = allAudio.filter((entry) => !currentIndex.has(audioIdFor(entry)));
@@ -751,6 +752,27 @@ export function useOfflineDictionary(): OfflineDictionary {
         setAudioIndex(new Set(currentIndex));
         publishProgress({ phase: "audio", current: Math.min(total, currentIndex.size), total, currentWord: "" }, true);
         if (abortRef.current) break;
+      }
+
+      // Automatic retry passes for files that failed transiently (flaky mobile networks).
+      for (let retryPass = 0; retryPass < 3 && !abortRef.current; retryPass += 1) {
+        const leftover = allAudio.filter((entry) => !currentIndex.has(audioIdFor(entry)));
+        if (leftover.length === 0) break;
+        await new Promise<void>((r) => setTimeout(r, 1500));
+        for (let offset = 0; offset < leftover.length; offset += AUDIO_CHUNK_SIZE) {
+          if (abortRef.current) break;
+          currentIndex = await downloadAudioBatch(
+            leftover.slice(offset, offset + AUDIO_CHUNK_SIZE),
+            currentIndex,
+            (downloadedCount) => {
+              publishProgress({ phase: "audio", current: Math.min(total, downloadedCount), total, currentWord: "", stage: "individual", overallProgress: total > 0 ? Math.min(1, downloadedCount / total) : 0 });
+            },
+            abortRef
+          );
+          await saveAudioIndex(currentIndex);
+          audioIndexRef.current = new Set(currentIndex);
+          setAudioIndex(new Set(currentIndex));
+        }
       }
 
       const remaining = allAudio.filter((entry) => !currentIndex.has(audioIdFor(entry)));
