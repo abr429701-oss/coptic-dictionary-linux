@@ -4176,7 +4176,7 @@ export function LearnCopticScreen() {
               </View>
             ) : (
               <View style={{ width: "100%" }}>
-                <Text style={[styles.codeModalLabel, { color: isDark ? "#FFF" : "#222", textAlign: isRTL ? "left" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}>الاسم ثلاثي</Text>
+                <Text style={[styles.codeModalLabel, { color: isDark ? "#FFF" : "#222", textAlign: isRTL ? "right" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}>الاسم ثلاثي</Text>
                 <TextInput
                   style={[styles.premiumInput, styles.codeModalInput, { marginBottom: 20, color: isDark ? "#FFF" : "#000", backgroundColor: isDark ? "#272522" : "#FAF8F4", borderColor: isDark ? "#51452C" : "#E5DAC0", textAlign: isRTL ? "right" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}
                   placeholder="اكتب اسمك الثلاثي هنا..."
@@ -4185,7 +4185,7 @@ export function LearnCopticScreen() {
                   onChangeText={setStudentName}
                 />
 
-                <Text style={[styles.codeModalLabel, { color: isDark ? "#FFF" : "#222", textAlign: isRTL ? "left" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}>رقم الموبايل</Text>
+                <Text style={[styles.codeModalLabel, { color: isDark ? "#FFF" : "#222", textAlign: isRTL ? "right" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}>رقم الموبايل</Text>
                 <TextInput
                   style={[styles.premiumInput, styles.codeModalInput, { marginBottom: 26, color: isDark ? "#FFF" : "#000", backgroundColor: isDark ? "#272522" : "#FAF8F4", borderColor: isDark ? "#51452C" : "#E5DAC0", textAlign: isRTL ? "right" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}
                   placeholder="أدخل رقم الموبايل..."
@@ -4748,7 +4748,7 @@ export function LearnCopticScreen() {
 
 
               <View style={{ width: "100%" }}>
-                <Text style={{ fontFamily: "Cairo_700Bold", color: isDark ? "#FFF" : "#222", marginBottom: 5, textAlign: isRTL ? "left" : "left", writingDirection: isRTL ? "rtl" : "ltr", width: "100%" }}>أدخل الرقم الكودي</Text>
+                <Text style={{ fontFamily: "Cairo_700Bold", color: isDark ? "#FFF" : "#222", marginBottom: 5, textAlign: isRTL ? "right" : "left", writingDirection: isRTL ? "rtl" : "ltr", width: "100%" }}>أدخل الرقم الكودي</Text>
                 <TextInput
                   style={[styles.premiumInput, { marginBottom: 20, color: isDark ? "#FFF" : "#000", borderBottomColor: isDark ? "#444" : "#C8A951", textAlign: isRTL ? "right" : "left", writingDirection: isRTL ? "rtl" : "ltr" }]}
                   placeholder="رقمك الكودي هنا..."
