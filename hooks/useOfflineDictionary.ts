@@ -472,7 +472,7 @@ export function useOfflineDictionary(): OfflineDictionary {
       const syncAgeMs = lastSyncDate ? Date.now() - lastSyncDate.getTime() : Number.POSITIVE_INFINITY;
       const needsDictionarySync = !activeEntries.length || !Number.isFinite(syncAgeMs) || syncAgeMs >= SYNC_INTERVAL_MS;
       const audioDownloadHasPriority = activeEntries.length > 0 && hasAudioBacklog;
-      if (needsDictionarySync && !audioDownloadHasPriority) {
+      if (needsDictionarySync || audioDownloadHasPriority) {
         void runSync(false).catch(() => undefined);
       }
     };
@@ -536,6 +536,11 @@ export function useOfflineDictionary(): OfflineDictionary {
       return;
     }
 
+    // Always refresh from the live sheet first: the bundled snapshot has ~7,400 audio names that
+    // no longer exist online (404), which capped the download at 41% (5,242 of 12,648).
+    if (entriesRef.current.length > 0) {
+      try { await runSync(false); } catch { /* offline: continue with local entries */ }
+    }
     if (entriesRef.current.length === 0) {
       try {
         await runSync(true);
