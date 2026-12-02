@@ -16,7 +16,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
-import { useOfflineDictionary } from "@/hooks/useOfflineDictionary";
+import { useOfflineDictionaryContext as useOfflineDictionary } from "@/contexts/OfflineDictionaryContext";
 import { useFavorites } from "@/hooks/useFavorites";
 import type { DictionaryEntry } from "@/hooks/useDictionary";
 import { Header } from "@/components/Header";

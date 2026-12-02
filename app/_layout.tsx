@@ -87,6 +87,7 @@ import { useSavedRecordReconcile } from "@/hooks/useSavedRecordReconcile";
 import { SplashProvider, useSplash } from "@/contexts/SplashContext";
 import { SplashAnimation } from "@/components/SplashAnimation";
 import { StorageProvider } from "@/contexts/StorageContext";
+import { OfflineDictionaryProvider } from "@/contexts/OfflineDictionaryContext";
 import { AdminProvider } from "@/contexts/AdminContext";
 import { useUserTracking } from "@/hooks/useUserTracking";
 import { useExpoPushNotifications } from "@/hooks/useExpoPushNotifications";
@@ -410,9 +411,11 @@ export default function RootLayout() {
                   <HistoryProvider>
                     <StorageProvider>
                       <ErrorBoundary>
+                        <OfflineDictionaryProvider>
                         <Suspense fallback={<View style={{ flex: 1, backgroundColor: '#000' }} />}>
                           <AppContent />
                         </Suspense>
+                        </OfflineDictionaryProvider>
                       </ErrorBoundary>
                     </StorageProvider>
                   </HistoryProvider>
