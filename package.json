@@ -81,7 +81,9 @@
     "zod": "^3.23.8",
     "zod-validation-error": "^3.4.0"
   },
-  "dependencies": {},
+  "dependencies": {
+    "ogg-opus-decoder": "^1.7.5"
+  },
   "description": "Coptic dictionary Linux app (Electron)",
   "build": {
     "appId": "com.khmi.copticdictionary.desktop",

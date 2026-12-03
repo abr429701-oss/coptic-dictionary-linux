@@ -13,6 +13,7 @@ import * as Haptics from "expo-haptics";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useLang } from "@/contexts/LanguageContext";
 import { logActivity } from "@/hooks/useUserTracking";
+import { canPlayOggOpusNatively, decodeOggOpusToWavUrl } from "@/lib/oggOpusWeb";
 
 interface AudioPlayerProps {
   audioUrl: string;
@@ -84,7 +85,14 @@ export function AudioPlayer({
     };
   }, [stopSelf]);
 
-  const playWeb = async (src: string) => {
+  const playWeb = async (srcIn: string) => {
+    let src = srcIn;
+    if (!canPlayOggOpusNatively()) {
+      // WKWebView (macOS) cannot play Ogg/Opus: decode to WAV in JS/WASM first.
+      src = await decodeOggOpusToWavUrl(srcIn);
+      if (blobUrlRef.current?.startsWith("blob:")) URL.revokeObjectURL(blobUrlRef.current);
+      blobUrlRef.current = src;
+    }
     const audio = new (window as any).Audio() as HTMLAudioElement;
     webAudioRef.current = audio;
     await new Promise<void>((resolve, reject) => {

@@ -1,12 +1,14 @@
 import React, { createContext, useContext, useEffect, useRef } from "react";
 import { Platform, Text, View } from "react-native";
 import { useOfflineDictionary, type OfflineDictionary } from "@/hooks/useOfflineDictionary";
+import { warmOggOpusDecoder } from "@/lib/oggOpusWeb";
 
 const Ctx = createContext<OfflineDictionary | null>(null);
 
 // The offline dictionary (and its audio download loop) lives here, at the root of the app,
 // so it keeps running whichever screen is open instead of being tied to the home screen.
 export function OfflineDictionaryProvider({ children }: { children: React.ReactNode }) {
+  useEffect(() => { if (Platform.OS === "web") warmOggOpusDecoder(); }, []);
   const value = useOfflineDictionary();
   const active = value.downloadProgress.phase === "audio";
   const lockRef = useRef<any>(null);
