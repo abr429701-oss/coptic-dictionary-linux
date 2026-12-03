@@ -64,9 +64,9 @@ import {
   parsePersistedQueues,
   type PersistedQueues,
 } from "@/lib/notificationQueuePolicy";
+import { loadEntries } from "./useOfflineStorage";
 import type { DictionaryEntry } from "@/hooks/useDictionary";
 
-const DAILY_WORD_ENTRIES_KEY = "@coptic/entries_v7";
 const QUEUE_STORAGE_KEY = "@khmi/desktop_notif_queue_v1";
 
 interface KhmiNotificationsBridge {
@@ -79,15 +79,6 @@ function getBridge(): KhmiNotificationsBridge | null {
   if (Platform.OS !== "web" || typeof window === "undefined") return null;
   const b = (window as any).khmiNotifications;
   return b && typeof b.syncSchedule === "function" ? (b as KhmiNotificationsBridge) : null;
-}
-
-async function loadEntries(): Promise<DictionaryEntry[] | null> {
-  try {
-    const json = await AsyncStorage.getItem(DAILY_WORD_ENTRIES_KEY);
-    return json ? JSON.parse(json) : null;
-  } catch {
-    return null;
-  }
 }
 
 export function useDesktopNotificationBridge(onSelectEntry?: (entry: DictionaryEntry) => void) {
