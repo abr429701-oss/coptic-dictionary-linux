@@ -34,7 +34,13 @@ const AUDIO_DIR = INTERNAL_AUDIO_DIR;
 // ─── AsyncStorage helpers ────────────────────────────────────────────
 
 function getEntriesJsonPath(): string | null {
-  if (Platform.OS === "web" || !FileSystem.documentDirectory) return null;
+  // Desktop webviews ship a real disk-backed FileSystem (metro aliases
+  // expo-file-system -> utils/desktopFS.ts, documentDirectory="file:///docs/"),
+  // so only the open web (no shim) has no documentDirectory. The old
+  // Platform.OS === "web" short-circuit forced a ~16k-entry JSON into
+  // AsyncStorage/localStorage, which silently exceeded the WKWebView/WebKitGTK
+  // quota and fell back to the bundled snapshot on relaunch.
+  if (!FileSystem.documentDirectory) return null;
   return `${FileSystem.documentDirectory}${ENTRIES_JSON_FILENAME}`;
 }
 
