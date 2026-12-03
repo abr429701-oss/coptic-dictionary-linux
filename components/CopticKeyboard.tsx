@@ -39,7 +39,7 @@ const KeyboardKey = React.memo(({ ch, onPress, isShift, keyBg, keyText, borderCo
 
   return (
     <Pressable
-      onPressIn={() => onPress(ch)}
+      onPress={() => onPress(ch)}
       style={({ pressed }) => [
         styles.key,
         {
