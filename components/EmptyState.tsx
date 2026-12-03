@@ -125,5 +125,5 @@ const styles = StyleSheet.create({
   welcomeTitle: { fontSize: 20, fontFamily: "Inter_700Bold", textAlign: "center", letterSpacing: 0.3 },
   iconContainer: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", marginBottom: 4, borderWidth: 1 },
   title: { fontSize: 18, fontFamily: "Inter_600SemiBold", textAlign: "center" },
-  subtitle: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22 },
+  subtitle: { fontSize: 14, fontFamily: '"Inter_400Regular", "CSAvaVeni-Regular", sans-serif', textAlign: "center", lineHeight: 22 },
 });

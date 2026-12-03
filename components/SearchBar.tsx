@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    fontFamily: "Inter_400Regular",
+    fontFamily: '"Inter_400Regular", "CSAvaVeni-Regular", sans-serif',
     writingDirection: "rtl",
   },
   clearBtn: {
