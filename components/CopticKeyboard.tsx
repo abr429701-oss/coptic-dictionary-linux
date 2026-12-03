@@ -39,6 +39,8 @@ const KeyboardKey = React.memo(({ ch, onPress, isShift, keyBg, keyText, borderCo
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={isBackspace ? "backspace" : isShiftKey ? "shift" : ch}
       onPress={() => onPress(ch)}
       style={({ pressed }) => [
         styles.key,
