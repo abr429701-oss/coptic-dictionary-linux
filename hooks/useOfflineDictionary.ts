@@ -213,6 +213,7 @@ export function useOfflineDictionary(): OfflineDictionary {
   const archiveDownloadTaskRef = useRef<AudioArchiveDownloadTask | null>(null);
   const autoUpdatingRef = useRef(false);
   const autoDownloadAttemptedRef = useRef(false);
+  const hydrationRef = useRef<Promise<void> | null>(null);
   const audioSizeRequestRef = useRef(0);
   const entriesRef = useRef<DictionaryEntry[]>(initialEntries);
   // لا تحسب بصمة 16 ألف سجل داخل render؛ useRef يحفظ القيمة لكن وسيطته كانت تُنفّذ كل render.
@@ -477,7 +478,12 @@ export function useOfflineDictionary(): OfflineDictionary {
       }
     };
 
-    void initialize().catch(() => {
+    const hydration = initialize();
+    // Automatic audio downloads must wait for this: before the saved entries load, the bundled
+    // snapshot is the entry set, and its stale audio ids would filter the stored index down and
+    // queue files that no longer exist (the 41% / 5,242-of-12,648 stall).
+    hydrationRef.current = hydration.then(() => undefined, () => undefined);
+    void hydration.catch(() => {
       // The automatic sync can still populate the local dictionary when connectivity is available.
       if (!cancelled) setIsLoading(false);
     });
@@ -538,9 +544,14 @@ export function useOfflineDictionary(): OfflineDictionary {
 
     // Always refresh from the live sheet first: the bundled snapshot has ~7,400 audio names that
     // no longer exist online (404), which capped the download at 41% (5,242 of 12,648).
+    let sheetReachable = true;
     if (entriesRef.current.length > 0) {
-      try { await runSync(false); } catch { /* offline: continue with local entries */ }
+      try { await runSync(false); } catch { /* offline: continue with local entries */ sheetReachable = false; }
     }
+    // An automatic attempt with no reachable sheet would work from the bundled snapshot: its ids
+    // do not match the stored index, so the index gets filtered down and the queue refills with
+    // dead files. Leave the stored state alone and retry on the next online attempt instead.
+    if (!sheetReachable && opts?.automatic) return;
     if (entriesRef.current.length === 0) {
       try {
         await runSync(true);
@@ -847,6 +858,9 @@ export function useOfflineDictionary(): OfflineDictionary {
   }, [publishProgress, runPendingAudioUpdates, runSync]);
 
   const startAutomaticAudioDownload = useCallback(async () => {
+    if (hydrationRef.current) {
+      try { await hydrationRef.current; } catch { /* fall back to whatever is loaded */ }
+    }
     if (entries.length === 0 || entriesRef.current.length === 0 || downloadingRef.current || autoDownloadAttemptedRef.current) return;
 
     const network = await NetInfo.fetch().catch(() => null);
