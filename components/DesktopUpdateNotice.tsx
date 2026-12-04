@@ -48,6 +48,7 @@ export function DesktopUpdateNotice() {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const key = detectDesktopPlatform();
@@ -149,7 +150,9 @@ export function DesktopUpdateNotice() {
       await khmiUpdate.relaunch(staged); // quits the app; swap script completes install
     } catch (e) {
       setBusy(false);
-      setError("تعذر التنزيل داخل التطبيق — افتح الرابط في المتصفح");
+      const reason = String((e as any)?.message || e || "").replace(/\s+/g, " ").slice(0, 140);
+      setError(`تعذر التنزيل داخل التطبيق — افتح الرابط في المتصفح${reason ? ` (${reason})` : ""}`);
+      setFailed(true);
     }
   };
 
@@ -170,6 +173,11 @@ export function DesktopUpdateNotice() {
           {(inApp || !!url) && (
             <Pressable style={[styles.btn, styles.btnPrimary]} disabled={busy} onPress={handleDownload}>
               <Text style={styles.btnTextPrimary}>{busy ? "جاري التنزيل..." : inApp ? "تنزيل وتثبيت" : "تنزيل"}</Text>
+            </Pressable>
+          )}
+          {failed && !!url && (
+            <Pressable style={styles.btn} onPress={() => Linking.openURL(url)}>
+              <Text style={styles.btnText}>تنزيل من المتصفح</Text>
             </Pressable>
           )}
           {!inApp && !url && urlIsMap && (() => {
