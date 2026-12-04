@@ -176,6 +176,7 @@ export function SyncSheet({
   const [syncing, setSyncing] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [pausing, setPausing] = useState(false);
+  const [confirmRedownload, setConfirmRedownload] = useState(false);
   const [syncResult, setSyncResult] = useState<{ newCount: number; audioCount: number } | null>(null);
 
   const { t, lang } = useLang();
@@ -192,6 +193,8 @@ export function SyncSheet({
     isPaused &&
     downloadProgress.total > 0 &&
     ((downloadProgress.current > 0 && downloadProgress.current < downloadProgress.total) || downloadProgress.resumable === true);
+  const audioComplete =
+    audioTotalCount > 0 && audioCount >= audioTotalCount && !isActive && !isPaused && !isError;
   const labels = audioActionLabels(lang);
   const audioSizeLabel = audioSizeBytes > 0
     ? `${audioSizeKnown ? "" : "≈"}${(audioSizeBytes / 1_000_000).toFixed(0)} MB`
@@ -221,6 +224,12 @@ export function SyncSheet({
       finally { setPausing(false); }
       return;
     }
+    if (audioComplete && !confirmRedownload) {
+      // مكتمل: اسأل قبل إعادة التحميل
+      setConfirmRedownload(true);
+      return;
+    }
+    setConfirmRedownload(false);
     setDownloading(true);
     try { await onDownloadAll(); }
     finally { setDownloading(false); }
@@ -363,7 +372,7 @@ export function SyncSheet({
             >
               {pausing || (downloading && !isActive)
                 ? <ActivityIndicator size="small" color={colors.copticText} />
-                : <Feather name={isActive ? "pause-circle" : hasResumableProgress ? "play-circle" : "download-cloud"} size={18} color={colors.copticText} />
+                : <Feather name={isActive ? "pause-circle" : hasResumableProgress ? "play-circle" : audioComplete ? "check-circle" : "download-cloud"} size={18} color={audioComplete && !isActive && !hasResumableProgress ? "#4CAF50" : colors.copticText} />
               }
               <Text style={[styles.btnSecondaryText, { color: colors.copticText }]}> 
                 {pausing
@@ -374,11 +383,40 @@ export function SyncSheet({
                     ? labels.resume
                     : downloading
                       ? t.sync.downloading
-                      : t.sync.reDownload}
+                      : audioComplete
+                        ? t.sync.audioComplete
+                        : t.sync.reDownload}
               </Text>
             </TouchableOpacity>
           </View>
           </View>
+
+          {confirmRedownload && (
+            <View style={styles.confirmOverlay}>
+              <View style={[styles.confirmBox, { backgroundColor: colors.sheetBg, borderColor: colors.cardBorder }]}>
+                <Text style={[styles.confirmTitle, { color: colors.text }]}>{t.sync.reDownloadConfirmTitle}</Text>
+                <Text style={[styles.confirmBody, { color: colors.textSecondary }]}>{t.sync.reDownloadConfirmBody}</Text>
+                <View style={styles.confirmBtns}>
+                  <TouchableOpacity
+                    testID="redownload-cancel"
+                    style={[styles.btn, styles.btnSecondary, { borderColor: colors.separator, flex: 1 }]}
+                    onPress={() => setConfirmRedownload(false)}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={[styles.btnSecondaryText, { color: colors.text }]}>{t.sync.reDownloadConfirmNo}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    testID="redownload-confirm"
+                    style={[styles.btn, styles.btnPrimary, { flex: 1 }]}
+                    onPress={handleDownloadAll}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.btnPrimaryText}>{t.sync.reDownloadConfirmYes}</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          )}
 
         </Pressable>
       </Pressable>
@@ -387,6 +425,14 @@ export function SyncSheet({
 }
 
 const styles = StyleSheet.create({
+  confirmOverlay: {
+    position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center", padding: 24,
+  },
+  confirmBox: { width: "100%", maxWidth: 360, borderWidth: 1, borderRadius: 18, padding: 18, gap: 10 },
+  confirmTitle: { fontSize: 17, fontFamily: "Inter_700Bold", textAlign: "center" },
+  confirmBody: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20 },
+  confirmBtns: { flexDirection: "row", gap: 10, marginTop: 6 },
   overlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.6)",
