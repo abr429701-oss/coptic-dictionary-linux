@@ -257,7 +257,7 @@ export const translations = {
             neverSynced: "لم يُزامَن",
             checkNew: "تحقق من كلمات جديدة",
             reDownload: "تحميل الصوتيات",
-            audioComplete: "محمّل بالكامل ✓",
+            audioComplete: "التحميل مكتمل",
             reDownloadConfirmTitle: "إعادة تحميل الصوتيات؟",
             reDownloadConfirmBody: "الصوتيات محمّلة بالكامل على جهازك. هل تريد تحميلها من جديد؟",
             reDownloadConfirmYes: "نعم، أعد التحميل",
