@@ -5,7 +5,10 @@ import { APP_VERSION } from "@/lib/appVersion";
 
 // Per-platform update metadata lives in the public metadata-only repo coptic-khmi-updates.
 const METADATA_BASE = "https://raw.githubusercontent.com/abr429701-oss/coptic-khmi-updates/main";
-const DISMISS_KEY = "@coptic/desktop-update-notice-dismissed-v1";
+const DISMISS_KEY = "@coptic/desktop-update-notice-dismissed-v2";
+const DISMISS_MS = 24 * 60 * 60 * 1000;
+const RECHECK_INTERVAL_MS = 30 * 60 * 1000;
+const RECHECK_MIN_GAP_MS = 60 * 1000;
 
 type PlatformKey = "windows" | "linux" | "macos";
 type PerArch = string | { x64?: string; arm64?: string };
@@ -50,7 +53,14 @@ export function DesktopUpdateNotice() {
     const key = detectDesktopPlatform();
     if (!key) return;
     let cancelled = false;
-    (async () => {
+    let running = false;
+    let lastRun = 0;
+    const check = async (force = false) => {
+      // Recheck at most once a minute (focus events can fire in bursts).
+      const now = Date.now();
+      if (running || (!force && now - lastRun < RECHECK_MIN_GAP_MS)) return;
+      running = true;
+      lastRun = now;
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 8000);
@@ -64,17 +74,27 @@ export function DesktopUpdateNotice() {
         const latest = String(data.version || "").trim();
         const current = APP_VERSION;
         if (!latest || !isNewerVersion(current, latest)) return;
-        const dismissedVersion = await AsyncStorage.getItem(DISMISS_KEY);
-        if (cancelled || dismissedVersion === latest) return;
+        // "Later" hides the notice for one day only, then it comes back.
+        let dismissedAt = 0;
+        try {
+          const raw = await AsyncStorage.getItem(DISMISS_KEY);
+          if (raw) {
+            const d = JSON.parse(raw);
+            if (d && d.version === latest) dismissedAt = Number(d.at) || 0;
+          }
+        } catch {}
+        if (cancelled) return;
+        if (dismissedAt && Date.now() - dismissedAt < DISMISS_MS) return;
         setInfo({ ...data, version: latest });
         setVisible(true);
         // OS-level notice too, so a user in background/tray mode still sees that
-        // an update is available (deduped per version by the native shell).
+        // an update is available (once per version per day, deduped by the native shell).
         try {
           const kn = (globalThis as { khmiNotifications?: { showOnce?: (m: { id: string; title: string; body: string }) => Promise<unknown> } }).khmiNotifications;
           if (kn && typeof kn.showOnce === "function") {
+            const day = new Date().toISOString().slice(0, 10);
             void kn.showOnce({
-              id: `update-available-${latest}`,
+              id: `update-available-${latest}-${day}`,
               title: "تحديث جديد من ⲭⲏⲙⲓ",
               body: `الإصدار ${latest} متاح الآن — افتح التطبيق للتحديث`,
             }).catch(() => {});
@@ -82,10 +102,21 @@ export function DesktopUpdateNotice() {
         } catch {}
       } catch {
         // Offline or blocked: stay silent (offline-first app, never nag about network).
+      } finally {
+        running = false;
       }
-    })();
+    };
+    void check(true);
+    const interval = setInterval(() => { void check(true); }, RECHECK_INTERVAL_MS);
+    const onFocus = () => { void check(false); };
+    const onVisible = () => { if (typeof document !== "undefined" && document.visibilityState === "visible") void check(false); };
+    if (typeof window !== "undefined") window.addEventListener("focus", onFocus);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
+      clearInterval(interval);
+      if (typeof window !== "undefined") window.removeEventListener("focus", onFocus);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 
@@ -125,7 +156,7 @@ export function DesktopUpdateNotice() {
   const dismiss = async () => {
     setVisible(false);
     try {
-      await AsyncStorage.setItem(DISMISS_KEY, String(info.version));
+      await AsyncStorage.setItem(DISMISS_KEY, JSON.stringify({ version: String(info.version), at: Date.now() }));
     } catch {}
   };
 
