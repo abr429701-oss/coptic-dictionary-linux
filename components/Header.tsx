@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   View,
   Text,
@@ -12,7 +12,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useWebSafeArea } from "./webSafeArea";
 import { useLang } from "@/contexts/LanguageContext";
 import { CopticDateBar } from "@/components/CopticDateBar";
-import { DonateModal } from "@/components/DonateModal";
 
 interface HeaderProps {
   onMenuPress: () => void;
@@ -28,7 +27,6 @@ interface HeaderProps {
 export function Header({ onMenuPress, onSyncPress, isOfflineReady, isAbout = false, compact = false, showDateBar = true, title, subTitle }: HeaderProps) {
   const insets = useSafeAreaInsets();
   const { t } = useLang();
-  const [donateOpen, setDonateOpen] = useState(false);
   const webSafe = useWebSafeArea();
   const topPad = Platform.OS === "web" ? Math.max(16, webSafe.top) : insets.top;
   return (
@@ -50,16 +48,6 @@ export function Header({ onMenuPress, onSyncPress, isOfflineReady, isAbout = fal
             <View style={[styles.bar, styles.barMid]} />
             <View style={[styles.bar, styles.barShort]} />
           </View>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setDonateOpen(true)}
-          style={[styles.sideBtn, styles.donateBtn]}
-          activeOpacity={0.75}
-          accessibilityRole="button"
-          accessibilityLabel={t.donate.menuLabel}
-        >
-          <Feather name="heart" size={21} color="#F0D48A" />
         </TouchableOpacity>
 
         {!compact && (
@@ -96,8 +84,6 @@ export function Header({ onMenuPress, onSyncPress, isOfflineReady, isAbout = fal
       {!compact && !isAbout && showDateBar && <CopticDateBar />}
 
       {!compact && <View style={styles.goldenBar} />}
-
-      <DonateModal visible={donateOpen} onClose={() => setDonateOpen(false)} />
     </LinearGradient>
   );
 }
@@ -143,10 +129,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.18,
     shadowRadius: 5,
     elevation: 3,
-  },
-  donateBtn: {
-    backgroundColor: "rgba(232,200,120,0.16)",
-    borderColor: "rgba(232,200,120,0.55)",
   },
   hamburger: { gap: 5 },
   bar: {
