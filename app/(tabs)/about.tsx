@@ -497,20 +497,17 @@ export default function AboutScreen({ compactHeader = false }: { compactHeader?:
         {/* تبرع · دعم القاموس */}
         <View style={styles.section}>
           <TouchableOpacity
-            onPress={() => setDonateOpen(true)}
-            style={[styles.donateCard, rowStyle, { backgroundColor: colors.card, borderColor: colors.gold }]}
-            activeOpacity={0.85}
             accessibilityRole="button"
+            onPress={() => setDonateOpen(true)}
+            style={[styles.accordionHeader, rowStyle, { backgroundColor: colors.card, borderColor: colors.border }]}
+            activeOpacity={0.78}
             accessibilityLabel={t.donate.menuLabel}
           >
-            <View style={[styles.donateIconBg, { backgroundColor: colors.tagBg }]}>
-              <Feather name="heart" size={24} color={colors.primary} />
+            <View style={[styles.accordionIcon, { backgroundColor: colors.tagBg }]}>
+              <Feather name="heart" size={18} color={colors.primary} />
             </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[styles.shareLabel, { color: colors.text, textAlign }]}>{t.donate.menuLabel}</Text>
-              <Text style={[styles.donateSub, { color: colors.textSecondary, textAlign }]} numberOfLines={2}>{t.donate.sub}</Text>
-            </View>
-            <Feather name={isRTL ? "chevron-left" : "chevron-right"} size={18} color={colors.textSecondary} />
+            <Text style={[styles.accordionTitle, { color: colors.text, textAlign }]}>{t.donate.menuLabel}</Text>
+            <Feather name="chevron-down" size={20} color={colors.gold} />
           </TouchableOpacity>
           <DonateModal visible={donateOpen} onClose={() => setDonateOpen(false)} />
         </View>
