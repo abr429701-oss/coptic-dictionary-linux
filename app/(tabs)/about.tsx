@@ -33,6 +33,7 @@ import { useAdmin } from "@/contexts/AdminContext";
 import NetInfo from "@react-native-community/netinfo";
 import { verifyAdminPin } from "@/lib/adminAuth";
 import { useAppConfig } from "@/contexts/AppConfigContext";
+import { DonateModal } from "@/components/DonateModal";
 
 export default function AboutScreen({ compactHeader = false }: { compactHeader?: boolean }) {
   const colors = useThemeColors();
@@ -46,6 +47,8 @@ export default function AboutScreen({ compactHeader = false }: { compactHeader?:
   const bottomPad = Platform.OS === "web" ? 34 + 84 : insets.bottom + 80;
 
   const [showModal, setShowModal] = useState(false);
+
+  const [donateOpen, setDonateOpen] = useState(false);
 
   // Desktop background mode (Electron only): close-to-tray + optional login start.
   // Both default OFF and are never enabled silently; turning background OFF also clears
@@ -491,6 +494,27 @@ export default function AboutScreen({ compactHeader = false }: { compactHeader?:
           )}
         </View>}
 
+        {/* تبرع · دعم القاموس */}
+        <View style={styles.section}>
+          <TouchableOpacity
+            onPress={() => setDonateOpen(true)}
+            style={[styles.donateCard, rowStyle, { backgroundColor: colors.card, borderColor: colors.gold }]}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={t.donate.menuLabel}
+          >
+            <View style={[styles.donateIconBg, { backgroundColor: colors.tagBg }]}>
+              <Feather name="heart" size={24} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[styles.shareLabel, { color: colors.text, textAlign }]}>{t.donate.menuLabel}</Text>
+              <Text style={[styles.donateSub, { color: colors.textSecondary, textAlign }]} numberOfLines={2}>{t.donate.sub}</Text>
+            </View>
+            <Feather name={isRTL ? "chevron-left" : "chevron-right"} size={18} color={colors.textSecondary} />
+          </TouchableOpacity>
+          <DonateModal visible={donateOpen} onClose={() => setDonateOpen(false)} />
+        </View>
+
         {controls.about_share && <View style={styles.section}>
           {renderSectionToggle("share", remoteSettings.labels.button_about_share.trim() || t.about.shareLabel, "share-2")}
           {expandedSection === "share" && (
@@ -700,6 +724,22 @@ const styles = StyleSheet.create({
   channelDesc: { fontSize: 12, fontFamily: "Inter_400Regular" },
   shareBtn: { alignItems: "center", padding: 16, borderRadius: 16, borderWidth: 1.5, gap: 12 },
   shareIconBg: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
+  donateCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 16,
+  },
+  donateIconBg: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  donateSub: { fontSize: 12, lineHeight: 17, marginTop: 2, opacity: 0.9 },
   shareLabel: { flex: 1, fontSize: 16, fontFamily: "Cairo_600SemiBold" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "center", padding: 16 },
   suggestionKeyboardAvoider: { flex: 1, width: "100%", justifyContent: "center" },
