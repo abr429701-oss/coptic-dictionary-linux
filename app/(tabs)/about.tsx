@@ -34,6 +34,7 @@ import NetInfo from "@react-native-community/netinfo";
 import { verifyAdminPin } from "@/lib/adminAuth";
 import { useAppConfig } from "@/contexts/AppConfigContext";
 import { DonateModal } from "@/components/DonateModal";
+import * as Clipboard from "expo-clipboard";
 
 export default function AboutScreen({ compactHeader = false }: { compactHeader?: boolean }) {
   const colors = useThemeColors();
@@ -75,6 +76,7 @@ export default function AboutScreen({ compactHeader = false }: { compactHeader?:
   const [suggestion, setSuggestion] = useState("");
   const [sending, setSending] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
   const { favorites } = useFavorites();
@@ -160,6 +162,34 @@ export default function AboutScreen({ compactHeader = false }: { compactHeader?:
     }
   };
   
+  const shareCopiedMsg =
+    lang === "ar"
+      ? "تم نسخ نص المشاركة، الصقه في أي تطبيق"
+      : lang === "fr"
+      ? "Texte copié, collez-le où vous voulez"
+      : lang === "de"
+      ? "Text kopiert, fügen Sie ihn überall ein"
+      : "Share text copied, paste it anywhere";
+
+  const copyShareText = async (text: string) => {
+    let ok = false;
+    try {
+      ok = await Clipboard.setStringAsync(text);
+    } catch (e) {
+      ok = false;
+    }
+    if (!ok) {
+      try {
+        ok = Clipboard.setString(text);
+      } catch (e) {
+        ok = false;
+      }
+    }
+    setShareCopied(true);
+    setTimeout(() => setShareCopied(false), 3000);
+    return ok;
+  };
+
   const handleShare = async () => {
     try {
       let shareMessage = "";
@@ -175,10 +205,29 @@ export default function AboutScreen({ compactHeader = false }: { compactHeader?:
         shareMessage = `${t.appName} - ${t.appSub}\n${t.about.description}\n\n${t.word.moreWordsDownload}https://copticdictionry.neocities.org/downloads`;
       }
 
-      await Share.share({
-        message: shareMessage,
-      });
-      logActivity("app_share_attempt", undefined, "AboutScreen");
+      const canUseWebShare =
+        Platform.OS === "web" && typeof navigator !== "undefined" && typeof (navigator as any).share === "function";
+
+      if (Platform.OS === "web" && !canUseWebShare) {
+        // iOS home-screen web apps do not expose the Web Share API, so copy the text instead of doing nothing.
+        await copyShareText(shareMessage);
+        logActivity("app_share_attempt", undefined, "AboutScreen:copied");
+        return;
+      }
+
+      try {
+        await Share.share({
+          message: shareMessage,
+        });
+        logActivity("app_share_attempt", undefined, "AboutScreen");
+      } catch (shareError: any) {
+        const shareName = String(shareError?.name || "");
+        const shareText = String(shareError?.message || "");
+        if (shareName === "AbortError" || /cancel/i.test(shareText)) return;
+        console.warn("Share error:", shareError);
+        await copyShareText(shareMessage);
+        logActivity("app_share_attempt", undefined, "AboutScreen:copied");
+      }
     } catch (error) {
       console.warn("Share error:", error);
     }
@@ -651,6 +700,17 @@ export default function AboutScreen({ compactHeader = false }: { compactHeader?:
       </Modal>
 
       {/* Suggestion Success Feedback */}
+      {shareCopied && (
+        <View style={styles.successOverlay} pointerEvents="none">
+          <Animated.View style={[styles.successCard, { backgroundColor: colors.card, borderColor: "#8B0000" }]}>
+            <View style={[styles.successIconBg, { backgroundColor: "rgba(139,0,0,0.1)" }]}>
+              <Feather name="copy" size={40} color="#8B0000" />
+            </View>
+            <Text style={[styles.successMsg, { color: colors.text }]}>{shareCopiedMsg}</Text>
+          </Animated.View>
+        </View>
+      )}
+
       {showSuccess && (
         <View style={styles.successOverlay} pointerEvents="none">
           <Animated.View style={[styles.successCard, { backgroundColor: colors.card, borderColor: "#8B0000" }]}>
