@@ -176,12 +176,15 @@ function createBibleXlsx(
   languageLabels: Record<string, string>,
   appLanguage: string,
   logoBase64: string,
+  qrBase64: string = "",
 ): Uint8Array {
   const bookHeader = appLanguage === "ar" ? "السفر" : appLanguage === "fr" ? "Livre" : appLanguage === "de" ? "Buch" : "Book";
   const chapterHeader = appLanguage === "ar" ? "الأصحاح" : appLanguage === "fr" ? "Chapitre" : appLanguage === "de" ? "Kapitel" : "Chapter";
   const verseHeader = appLanguage === "ar" ? "الآية" : appLanguage === "fr" ? "Verset" : appLanguage === "de" ? "Vers" : "Verse";
   const headers = [bookHeader, chapterHeader, verseHeader, ...languages.map(lk => languageLabels[lk] || lk.toUpperCase())];
   const titleImageBytes = logoBase64 ? base64ToBytes(logoBase64) : undefined;
+  const qrImageBytes = qrBase64 ? base64ToBytes(qrBase64) : undefined;
+  const hasDrawing = Boolean(titleImageBytes || qrImageBytes);
   const titleImageWidthPx = 48;
   const titleImageHeightPx = 48;
   const rows: (string | number)[][] = [
@@ -240,7 +243,7 @@ function createBibleXlsx(
       const ht = Math.min(409, Math.max(22, estimatedLines * 15 + 5));
       dataRowHeight = ` ht="${ht}" customHeight="1"`;
     }
-    const rowHeight = rowIndex < 3 ? ` ht="${rowIndex === 0 ? (titleImageBytes ? 52 : 28) : rowIndex === 2 ? 28 : 24}" customHeight="1"` : dataRowHeight;
+    const rowHeight = rowIndex < 3 ? ` ht="${rowIndex === 0 ? (hasDrawing ? 52 : 28) : rowIndex === 2 ? 28 : 24}" customHeight="1"` : dataRowHeight;
     return `<row r="${rowIndex + 1}"${rowHeight}>${cells}</row>`;
   }).join("");
 
@@ -249,14 +252,16 @@ function createBibleXlsx(
     return `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`;
   }).join("");
 
-  const imageContentTypes = titleImageBytes ? `<Default Extension="png" ContentType="image/png"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>` : "";
+  const imageContentTypes = hasDrawing ? `${titleImageBytes ? '<Default Extension="png" ContentType="image/png"/>' : ""}${qrImageBytes ? '<Default Extension="gif" ContentType="image/gif"/>' : ""}<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>` : "";
   const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${imageContentTypes}<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
   const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
   const workbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="Bible" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029"/></workbook>`;
   const workbookRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><b/><sz val="11"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="11"/><name val="Arial"/><family val="2"/></font><font><sz val="16"/><name val="ava_arsany"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF700000"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1" readingOrder="1"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1" readingOrder="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1" readingOrder="2"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1" readingOrder="2"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-  const drawing = titleImageBytes ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:oneCellAnchor><xdr:from><xdr:col>${titleAnchorColumn}</xdr:col><xdr:colOff>${Math.round(titleAnchorOffsetPx * 9525)}</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>${titleImageRowOffset}</xdr:rowOff></xdr:from><xdr:ext cx="${titleImageCx}" cy="${titleImageCy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Coptic Dictionary Title" descr="${escapeXmlText(appName)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${titleImageCx}" cy="${titleImageCy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>` : "";
-  const worksheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:${lastColumn}${lastRow}"/><sheetViews><sheetView showGridLines="1" rightToLeft="${appLanguage === "ar" || languages.some(lk => ["ar", "he", "sy"].includes(lk)) ? 1 : 0}" workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="22"/><cols>${columnWidths}</cols><sheetData>${sheetRows}</sheetData><autoFilter ref="A3:${lastColumn}${lastRow}"/><mergeCells count="2"><mergeCell ref="A1:${lastColumn}1"/><mergeCell ref="A2:${lastColumn}2"/></mergeCells><pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>${titleImageBytes ? '<drawing r:id="rId1"/>' : ""}</worksheet>`;
+  const logoAnchor = titleImageBytes ? `<xdr:oneCellAnchor><xdr:from><xdr:col>${titleAnchorColumn}</xdr:col><xdr:colOff>${Math.round(titleAnchorOffsetPx * 9525)}</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>${titleImageRowOffset}</xdr:rowOff></xdr:from><xdr:ext cx="${titleImageCx}" cy="${titleImageCy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Coptic Dictionary Title" descr="${escapeXmlText(appName)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${titleImageCx}" cy="${titleImageCy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>` : "";
+  const qrAnchor = qrImageBytes ? `<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>${4 * 9525}</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>${titleImageRowOffset}</xdr:rowOff></xdr:from><xdr:ext cx="${titleImageCx}" cy="${titleImageCy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="3" name="Downloads QR" descr="https://copticdictionry.neocities.org/downloads${appLanguage === "ar" ? "" : `?lang=${appLanguage}`}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${titleImageCx}" cy="${titleImageCy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>` : "";
+  const drawing = hasDrawing ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${logoAnchor}${qrAnchor}</xdr:wsDr>` : "";
+  const worksheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:${lastColumn}${lastRow}"/><sheetViews><sheetView showGridLines="1" rightToLeft="${appLanguage === "ar" || languages.some(lk => ["ar", "he", "sy"].includes(lk)) ? 1 : 0}" workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="22"/><cols>${columnWidths}</cols><sheetData>${sheetRows}</sheetData><autoFilter ref="A3:${lastColumn}${lastRow}"/><mergeCells count="2"><mergeCell ref="A1:${lastColumn}1"/><mergeCell ref="A2:${lastColumn}2"/></mergeCells><pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>${hasDrawing ? '<drawing r:id="rId1"/>' : ""}</worksheet>`;
   const packageFiles: Record<string, Uint8Array> = {
     "[Content_Types].xml": strToU8(contentTypes),
     "_rels/.rels": strToU8(rootRels),
@@ -265,11 +270,12 @@ function createBibleXlsx(
     "xl/styles.xml": strToU8(styles),
     "xl/worksheets/sheet1.xml": strToU8(worksheet),
   };
-  if (titleImageBytes) {
+  if (hasDrawing) {
     packageFiles["xl/worksheets/_rels/sheet1.xml.rels"] = strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>`);
     packageFiles["xl/drawings/drawing1.xml"] = strToU8(drawing);
-    packageFiles["xl/drawings/_rels/drawing1.xml.rels"] = strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo22.png"/></Relationships>`);
-    packageFiles["xl/media/logo22.png"] = titleImageBytes;
+    packageFiles["xl/drawings/_rels/drawing1.xml.rels"] = strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${titleImageBytes ? '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo22.png"/>' : ""}${qrImageBytes ? '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/downloads-qr.gif"/>' : ""}</Relationships>`);
+    if (titleImageBytes) packageFiles["xl/media/logo22.png"] = titleImageBytes;
+    if (qrImageBytes) packageFiles["xl/media/downloads-qr.gif"] = qrImageBytes;
   }
   return zipSync(packageFiles, { level: 1 });
 }
@@ -1094,7 +1100,7 @@ export function CopticBibleScreen() {
       }));
       if (currentAppLink) {
         const qrCode = qrcode(0, 'M');
-        qrCode.addData(currentAppLink);
+        qrCode.addData(`https://copticdictionry.neocities.org/downloads${lang === "ar" ? "" : `?lang=${lang}`}`);
         qrCode.make();
         const qrBase64 = qrCode.createDataURL(6, 2).split(',')[1];
         docChildren.push(new Paragraph({
@@ -1164,6 +1170,10 @@ export function CopticBibleScreen() {
       } catch (logoError) {
         console.warn("Excel export will continue without the optional logo:", logoError);
       }
+      const qrCode = qrcode(0, 'M');
+      qrCode.addData(`https://copticdictionry.neocities.org/downloads${lang === "ar" ? "" : `?lang=${lang}`}`);
+      qrCode.make();
+      const qrBase64 = qrCode.createDataURL(6, 2).split(',')[1];
       const workbookBytes = createBibleXlsx(
         COPTIC_APP_NAME,
         getBookTitle(selectedBook, lang),
@@ -1173,6 +1183,7 @@ export function CopticBibleScreen() {
         languageLabels,
         lang,
         logoBase64,
+        qrBase64,
       );
       const safeBookName = String(selectedBook.id).replace(/[^a-z0-9]+/gi, "_");
       const excelName = `Bible_${safeBookName}_Chapter_${selectedChapter.num}.xlsx`;
@@ -1712,7 +1723,7 @@ export function CopticBibleScreen() {
               {/* Footer (Bottom) */}
               <View style={styles.posterFooter}>
                 <View style={styles.posterQRContainer}>
-                  <QRCode value={currentAppLink} size={90} backgroundColor="white" color="black" quietZone={2} />
+                  <QRCode value={`https://copticdictionry.neocities.org/downloads${lang === "ar" ? "" : `?lang=${lang}`}`} size={90} backgroundColor="white" color="black" quietZone={2} />
                 </View>
                 <Text style={[styles.posterBottomPromo, { writingDirection: lang === 'ar' ? 'rtl' : 'ltr', textAlign: 'center' }]}>{t.handwriting.promo}</Text>
                 <Text style={styles.posterBottomCredit}>Ebram merzik</Text>

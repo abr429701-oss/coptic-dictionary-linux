@@ -5050,7 +5050,7 @@ export function LearnCopticScreen() {
             {/* Branding Footer */}
             <View style={{ marginTop: 30, alignItems: 'center', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)', paddingTop: 25 }}>
               <View style={{ backgroundColor: '#FFF', padding: 8, borderRadius: 12, marginBottom: 15 }}>
-                <QRCode value={currentAppLink || "https://play.google.com/store/apps/details?id=com.khmi.coptic"} size={80} />
+                <QRCode value={`https://copticdictionry.neocities.org/downloads${lang === "ar" ? "" : `?lang=${lang}`}`} size={80} />
               </View>
               <Text style={{ fontSize: 14, fontFamily: 'Cairo_600SemiBold', color: '#AAA', textAlign: 'center' }}>حمل التطبيق لتعلم القبطية مجانا</Text>
               <Text style={{ fontSize: 16, fontFamily: 'Cairo_700Bold', color: '#C8A951', textAlign: 'center', marginTop: 8 }}>Ebram merzik</Text>

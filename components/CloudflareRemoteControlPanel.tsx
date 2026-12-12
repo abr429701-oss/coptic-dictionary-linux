@@ -323,7 +323,7 @@ export function CloudflareRemoteControlPanel({ session }: Props) {
         <Text style={styles.groupTitle}>جدولة الإشعارات لكل المستخدمين</Text>
         <Text style={styles.hint}>تُحفظ الأوقات بتوقيت الجهاز المحلي لكل مستخدم. بعد الحفظ يجلب التطبيق الجدول خلال 30 ثانية، ويخزنه محليًا ويستبدل المواعيد القديمة عند اتصاله بالإنترنت. أدخل الوقت بنظام 24 ساعة HH:MM.</Text>
         {([
-          ["dailyWord", "الكلمة اليومية (الافتراضي 00:40)"],
+          ["dailyWord", "الكلمة اليومية (الافتراضي 12:30)"],
           ["copticMonth", "بداية كل شهر قبطي"],
           ["copticNewYear", "بداية السنة القبطية"],
           ["gregorianNewYear", "بداية السنة الميلادية"],

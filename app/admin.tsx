@@ -47,6 +47,8 @@ export default function AdminScreen() {
   const [recentActions, setRecentActions] = useState<any[]>([]);
   const [topSearches, setTopSearches] = useState<any[]>([]);
   const [topLessons, setTopLessons] = useState<any[]>([]);
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [donateClicks, setDonateClicks] = useState<any[]>([]);
 
   // Notification State
   const [notifType, setNotifType] = useState<"global" | "individual">("global");
@@ -108,6 +110,8 @@ export default function AdminScreen() {
         if (data.recent) setRecentActions(data.recent);
         if (data.topSearches) setTopSearches(data.topSearches);
         if (data.topLessons) setTopLessons(data.topLessons);
+        if (data.suggestions) setSuggestions(data.suggestions);
+        if (data.donateClicks) setDonateClicks(data.donateClicks);
         if (data.lastSync) setLastSync(data.lastSync);
         
         setInitialLoading(false);
@@ -213,13 +217,15 @@ export default function AdminScreen() {
         if (data.recent) setRecentActions(data.recent);
         if (data.topSearches) setTopSearches(data.topSearches);
         if (data.topLessons) setTopLessons(data.topLessons);
+        if (Array.isArray(data.suggestions)) setSuggestions(data.suggestions);
+        if (Array.isArray(data.donateClicks)) setDonateClicks(data.donateClicks);
         
         // حفظ في الكاش للأوفلاين
         const nowStr = new Date().toLocaleTimeString("ar-EG", { hour: '2-digit', minute: '2-digit' });
         setLastSync(nowStr);
         AsyncStorage.getItem("@khmi/admin_cache").then(old => {
           const parsed = old ? JSON.parse(old) : {};
-          const next = { ...parsed, stats: data.stats, recent: data.recent, topSearches: data.topSearches, topLessons: data.topLessons, lastSync: nowStr };
+          const next = { ...parsed, stats: data.stats, recent: data.recent, topSearches: data.topSearches, topLessons: data.topLessons, suggestions: data.suggestions, donateClicks: data.donateClicks, lastSync: nowStr };
           AsyncStorage.setItem("@khmi/admin_cache", JSON.stringify(next));
         });
       }
@@ -514,6 +520,40 @@ export default function AdminScreen() {
                         <View style={[styles.insightBar, { width: `${(item.count / topLessons[0].count) * 100}%`, backgroundColor: goldColor }]} />
                       </View>
                       <Text style={styles.insightCount}>{item.count}</Text>
+                    </View>
+                  ))
+                )}
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardHeaderTitle}>الاقتراحات ({suggestions.length})</Text>
+                {suggestions.length === 0 ? (
+                  <Text style={{ color: '#475569', textAlign: 'center', padding: 20 }}>لا توجد اقتراحات بعد</Text>
+                ) : (
+                  suggestions.map((item, idx) => (
+                    <View key={idx} style={styles.pulseItem}>
+                      <View style={[styles.pulseDot, { backgroundColor: '#60A5FA' }]} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.pulseText}>{item.text}</Text>
+                        <Text style={styles.pulseTime}>{[item.name, item.device, item.time].filter(Boolean).join(' · ')}</Text>
+                      </View>
+                    </View>
+                  ))
+                )}
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardHeaderTitle}>نقرات التبرع ({donateClicks.length})</Text>
+                {donateClicks.length === 0 ? (
+                  <Text style={{ color: '#475569', textAlign: 'center', padding: 20 }}>لا توجد نقرات تبرع بعد</Text>
+                ) : (
+                  donateClicks.map((item, idx) => (
+                    <View key={idx} style={styles.pulseItem}>
+                      <View style={[styles.pulseDot, { backgroundColor: '#34D399' }]} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.pulseText}>{item.detail}</Text>
+                        <Text style={styles.pulseTime}>{[item.name, item.device, item.time].filter(Boolean).join(' · ')}</Text>
+                      </View>
                     </View>
                   ))
                 )}

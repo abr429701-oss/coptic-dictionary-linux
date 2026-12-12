@@ -344,7 +344,7 @@ export const DEFAULT_REMOTE_CONTENT: RemoteContent = {
 };
 
 export const DEFAULT_NOTIFICATION_SCHEDULE: RemoteNotificationSchedule = {
-  dailyWord: "00:40",
+  dailyWord: "12:30",
   copticMonth: "07:00",
   copticNewYear: "07:00",
   gregorianNewYear: "00:00",

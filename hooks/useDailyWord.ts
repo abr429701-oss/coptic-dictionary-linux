@@ -29,7 +29,7 @@ async function loadDailyWordEntries(): Promise<DictionaryEntry[] | null> {
   return loadEntries();
 }
 
-const NOTIF_HOUR = 10;
+const NOTIF_HOUR = 12;
 const NOTIF_MINUTE = 30;
 const DAYS_TO_SCHEDULE = 30;
 const RESCHEDULE_THRESHOLD = 7;

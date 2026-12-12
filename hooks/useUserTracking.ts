@@ -420,7 +420,7 @@ export async function logActivity(
     | "font_size_change" | "theme_swap" | "language_manual_sync"
     | "screenshot_taken" | "certificate_view" | "certificate_download"
     | "daily_word_dismiss" | "daily_word_share" | "link_open_external"
-    | "notif_navigation_triggered",
+    | "notif_navigation_triggered" | "donate_click",
   entry?: DictionaryEntry,
   details?: string,
   durationMs?: number,

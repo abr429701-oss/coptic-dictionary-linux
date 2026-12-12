@@ -611,7 +611,7 @@ export function WordDetailModal({
               <View style={[styles.qrRow, compactLayout && styles.qrRowCompact]}>
                 <View style={[styles.qrContainer, compactLayout && styles.qrContainerCompact, { borderColor: colors.copticText + "20" }]}>
                   <MemoizedQRCode
-                    value={currentAppLink || "https://play.google.com/store/apps/details?id=com.khmi.coptic"}
+                    value={`https://copticdictionry.neocities.org/downloads${lang === "ar" ? "" : `?lang=${lang}`}`}
                     size={compactLayout ? 48 : 65}
                     color="#000000"
                     backgroundColor="#ffffff"

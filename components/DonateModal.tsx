@@ -14,6 +14,7 @@ import * as Clipboard from "expo-clipboard";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useLang } from "@/contexts/LanguageContext";
 import { DONATE } from "@/constants/donate";
+import { logActivity } from "@/hooks/useUserTracking";
 
 /**
  * Donate panel — the same three routes the site's downloads page offers:
@@ -47,6 +48,7 @@ export function DonateModal({ visible, onClose }: { visible: boolean; onClose: (
   const handleCopy = useCallback(async (key: string, value: string) => {
     const ok = await copyToClipboard(value);
     if (!ok) return;
+    void logActivity("donate_click", undefined, `copy:${key}`);
     setCopiedKey(key);
     setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1600);
   }, []);

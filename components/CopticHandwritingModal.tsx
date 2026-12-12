@@ -627,7 +627,7 @@ export function CopticHandwritingModal({ visible, onClose }: Props) {
               {/* Footer */}
               <View style={[styles.pAbs, { bottom: 40, alignItems: "center" }]}>
                 <View style={styles.posterQRContainer}>
-                   <QRCode value={currentAppLink} size={90} backgroundColor="white" color="black" quietZone={2} />
+                   <QRCode value={`https://copticdictionry.neocities.org/downloads${language === "ar" ? "" : `?lang=${language}`}`} size={90} backgroundColor="white" color="black" quietZone={2} />
                 </View>
                 <Text style={styles.posterBottomPromo}>{t.handwriting.promo}</Text>
                 <Text style={styles.posterBottomCredit}>Ebram merzik</Text>
